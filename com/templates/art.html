@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% block title %}art{% endblock title %}
+{% block head %}
+    {{ super() }}
+    <style>
+        .art-masonry {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .art-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .art-item {
+            display: block;
+            width: 100%;
+            margin-bottom: 0;
+            cursor: zoom-in;
+            break-inside: avoid;
+            background: transparent;
+        }
+
+        .art-item img {
+            width: 100%;
+            height: auto;
+        }
+
+        .art-item img.art-pixel {
+            image-rendering: pixelated;
+        }
+
+        .art-lightbox {
+            display: grid;
+            place-items: center;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+            border: 0;
+            background: transparent;
+            outline: none;
+            overflow: hidden;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.96);
+            transition:
+                opacity 180ms ease,
+                transform 180ms ease,
+                visibility 180ms ease;
+        }
+
+        .art-lightbox[open] {
+            display: grid;
+            place-items: center;
+        }
+
+        .art-lightbox.is-open {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        .art-lightbox::backdrop {
+            background: transparent;
+            transition: background 180ms ease;
+        }
+
+        .art-lightbox.is-open::backdrop {
+            background: rgb(0 0 0 / 0.82);
+        }
+
+        .art-lightbox img {
+            max-width: 96vw;
+            max-height: 90vh;
+            width: auto;
+            height: auto;
+            cursor: zoom-out;
+            opacity: 0;
+            transform: scale(0.98);
+            transition:
+                opacity 180ms ease,
+                transform 180ms ease;
+        }
+
+        .art-lightbox img.is-loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .art-lightbox-close {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            color: white;
+            cursor: pointer;
+            background: rgb(0 0 0 / 0.55);
+            padding: 0.5rem 0.75rem;
+        }
+
+        #art-order:focus,
+        #art-order:focus-visible {
+            outline: none;
+            box-shadow: none;
+        }
+    </style>
+{% endblock head %}
+{% block meta %}
+    <meta property="og:title" content="Madhu Satyakumar's visuals" />
+    <meta property="og:url" content="/art" />
+    <meta property="og:image" content="/og/web/art.png" />
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="og:type" content="article" />
+    <meta property="og:description" content="visuals and media">
+
+    <meta property="twitter:description" content="visuals and media">
+    <meta name="twitter:title" content="Madhu Satyakumar's visuals">
+    <meta property="twitter:image" content="/og/web/stuff.png" />
+{% endblock meta %}
+{% block content %}
+
+<h2 class="mb-4 text-normal">visual designs, digital assets, and creative explorations.</h2>
+
+<p class="mb-4 text-normal"></p>
+
+{% if artworks and artworks | length > 0 %}
+<div class="mb-4">
+    <select id="art-order" class="bg-neutral-100 dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-800 px-2 py-2 text-sm">
+        <option value="desc">newest first</option>
+        <option value="asc">oldest first</option>
+    </select>
+</div>
+
+<div class="art-masonry" id="art-masonry"></div>
+{% else %}
+<div class="py-16 text-center border border-dashed border-neutral-300 dark:border-neutral-800 my-6 p-8">
+    <p class="text-neutral-600 dark:text-neutral-400 text-sm">No artwork published yet.</p>
+    <p class="text-xs text-neutral-500 mt-1">Artwork and visual designs will appear here.</p>
+</div>
+{% endif %}
+
+<dialog class="art-lightbox" id="art-lightbox" aria-label="Expanded artwork">
+    <button class="art-lightbox-close" type="button">close</button>
+    <img id="art-lightbox-image" src="" alt="">
+</dialog>
+
+<script>
+    // single source of truth for ordering — cycling and layout both read from this
+    const artworks = {{ artworks | json_encode | safe }};
+
+    const container = document.getElementById("art-masonry");
+    const orderSelect = document.getElementById("art-order");
+    const lightbox = document.getElementById("art-lightbox");
+    const lightboxImage = document.getElementById("art-lightbox-image");
+    let closeTimer;
+    let currentIndex = -1;
+    let currentCols = 0;
+    let currentList = artworks;
+
+    if (!artworks || artworks.length === 0) {
+        // No artworks to render
+    } else {
+
+    function getColCount() {
+        if (window.matchMedia("(min-width: 1280px)").matches) return 3;
+        if (window.matchMedia("(min-width: 640px)").matches) return 2;
+        return 1;
+    }
+
+    function render(force = false) {
+        const cols = getColCount();
+        if (!force && cols === currentCols) return; // avoid rebuilding on zoom/no-op resizes
+        currentCols = cols;
+
+        currentList = orderSelect.value === "desc" ? [...artworks].reverse() : artworks;
+
+        container.innerHTML = "";
+        const columns = Array.from({ length: cols }, () => {
+            const col = document.createElement("div");
+            col.className = "art-column";
+            container.appendChild(col);
+            return col;
+        });
+
+        currentList.forEach((art, index) => {
+            const button = document.createElement("button");
+            button.className = "art-item";
+            button.type = "button";
+            button.setAttribute("aria-label", `Open ${art.alt}`);
+
+            const img = document.createElement("img");
+            img.className = "art-pixel";
+            img.src = art.placeholder;
+            img.alt = art.alt;
+
+            const full = new Image();
+            full.src = art.src;
+            full.onload = () => {
+                img.src = art.src;
+                img.classList.remove("art-pixel");
+            };
+
+            button.appendChild(img);
+            button.addEventListener("click", () => openLightboxAt(index));
+
+            columns[index % cols].appendChild(button);
+        });
+    }
+
+    async function openLightboxAt(index) {
+        if (index < 0 || index >= currentList.length) return;
+        currentIndex = index;
+        const art = currentList[index];
+
+        window.clearTimeout(closeTimer);
+        lightbox.classList.remove("is-open");
+        lightboxImage.classList.remove("is-loaded");
+        lightboxImage.removeAttribute("src");
+
+        const nextImage = new Image();
+        nextImage.src = art.src;
+        nextImage.alt = art.alt;
+
+        if (nextImage.decode) {
+            await nextImage.decode().catch(() => {});
+        }
+
+        lightboxImage.alt = art.alt;
+        lightboxImage.src = art.src;
+        if (!lightbox.open) lightbox.showModal();
+        document.documentElement.style.overflow = "hidden";
+
+        requestAnimationFrame(() => {
+            lightbox.classList.add("is-open");
+            lightboxImage.classList.add("is-loaded");
+        });
+    }
+
+    function closeLightbox() {
+        lightbox.classList.remove("is-open");
+        lightboxImage.classList.remove("is-loaded");
+        window.clearTimeout(closeTimer);
+        closeTimer = window.setTimeout(() => {
+            lightbox.close();
+            document.documentElement.style.overflow = "";
+        }, 180);
+    }
+
+    render(true);
+
+    // matchMedia listeners fire only on actual breakpoint crossings,
+    // unlike "resize" which fires repeatedly during pinch/ctrl-zoom
+    ["(min-width: 640px)", "(min-width: 1280px)"].forEach((query) => {
+        window.matchMedia(query).addEventListener("change", () => render());
+    });
+
+    orderSelect.addEventListener("change", () => render(true));
+
+    document.addEventListener("keydown", (event) => {
+        if (!lightbox.open) return;
+        if (event.key === "ArrowRight") {
+            openLightboxAt((currentIndex + 1) % currentList.length);
+        } else if (event.key === "ArrowLeft") {
+            openLightboxAt((currentIndex - 1 + currentList.length) % currentList.length);
+        }
+    });
+
+    lightbox.addEventListener("close", () => {
+        lightbox.classList.remove("is-open");
+        lightboxImage.classList.remove("is-loaded");
+        lightboxImage.removeAttribute("src");
+        lightboxImage.alt = "";
+        currentIndex = -1;
+        document.documentElement.style.overflow = "";
+    });
+
+    lightbox.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        closeLightbox();
+    });
+
+    lightbox.addEventListener("click", (event) => {
+        if (
+            event.target === lightbox ||
+            event.target.classList.contains("art-lightbox-close") ||
+            event.target === lightboxImage
+        ) {
+            closeLightbox();
+        }
+    });
+    }
+</script>
+
+{% endblock content %}
