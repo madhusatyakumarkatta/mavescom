@@ -7,7 +7,6 @@ from dev_server import (
     STATIC_DIR,
     jinja_env,
     build_file_tree,
-    get_artworks,
     PROJECTS_DATA,
     extract_frontmatter,
     parse_markdown
@@ -35,23 +34,17 @@ def build():
     projects_tpl = jinja_env.get_template("projects.html")
     (stuff_dir / "index.html").write_text(projects_tpl.render(file_tree=tree, path="/stuff", projects=PROJECTS_DATA), encoding="utf-8")
 
-    # 5. Render /art (Gallery)
-    art_dir = dist / "art"
-    art_dir.mkdir(parents=True, exist_ok=True)
-    art_tpl = jinja_env.get_template("art.html")
-    (art_dir / "index.html").write_text(art_tpl.render(file_tree=tree, path="/art", artworks=get_artworks()), encoding="utf-8")
-
-    # 6. Render /search
+    # 5. Render /search
     search_dir = dist / "search"
     search_dir.mkdir(parents=True, exist_ok=True)
     search_tpl = jinja_env.get_template("search.html")
     (search_dir / "index.html").write_text(search_tpl.render(file_tree=tree, path="/search", query=""), encoding="utf-8")
 
-    # 7. Render 404
+    # 6. Render 404
     not_found_tpl = jinja_env.get_template("404.html")
     (dist / "404.html").write_text(not_found_tpl.render(file_tree=tree, path="/404"), encoding="utf-8")
 
-    # 8. Setup /resume redirect
+    # 7. Setup /resume redirect
     resume_dir = dist / "resume"
     resume_dir.mkdir(parents=True, exist_ok=True)
     (resume_dir / "index.html").write_text(
@@ -59,7 +52,7 @@ def build():
         encoding="utf-8"
     )
 
-    # 9. Render all markdown files in content/
+    # 8. Render all markdown files in content/
     view_tpl = jinja_env.get_template("view.html")
     for md_file in CONTENT_DIR.rglob("*.md"):
         rel_path = md_file.relative_to(CONTENT_DIR)

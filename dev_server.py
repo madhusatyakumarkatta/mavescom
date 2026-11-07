@@ -179,7 +179,6 @@ def build_file_tree(base_path: Path, rel_path: Path = Path(""), depth: int = 0) 
         "research": 10,
         "tech ig": 11,
         "blog": 20,
-        "art": 21,
         "journal": 22,
     }
     nodes.sort(key=lambda x: (
@@ -188,22 +187,6 @@ def build_file_tree(base_path: Path, rel_path: Path = Path(""), depth: int = 0) 
         x["name"].lower()
     ))
     return nodes
-
-def get_artworks():
-    art_dir = STATIC_DIR / "images" / "art"
-    if not art_dir.exists():
-        return []
-    res = []
-    for f in sorted(art_dir.iterdir()):
-        if f.suffix.lower() in [".webp", ".png", ".jpg", ".jpeg", ".gif", ".avif"]:
-            stem = f.stem
-            alt = re.sub(r"^\d+[-_]?", "", stem).replace("-", " ")
-            res.append({
-                "src": f"/static/images/art/{f.name}",
-                "alt": alt,
-                "placeholder": f"/static/images/art/{f.name}"
-            })
-    return res
 
 def extract_frontmatter(text: str) -> Tuple[Dict[str, Any], str]:
     if text.startswith("---"):
@@ -238,12 +221,6 @@ async def projects(request):
     tree = build_file_tree(CONTENT_DIR)
     template = jinja_env.get_template("projects.html")
     html = template.render(file_tree=tree, path="/stuff", projects=PROJECTS_DATA)
-    return HTMLResponse(html)
-
-async def arts(request):
-    tree = build_file_tree(CONTENT_DIR)
-    template = jinja_env.get_template("art.html")
-    html = template.render(file_tree=tree, path="/art", artworks=get_artworks())
     return HTMLResponse(html)
 
 async def resume(request):
@@ -305,7 +282,6 @@ async def health_check(request):
 routes = [
     Route("/", endpoint=index),
     Route("/stuff", endpoint=projects),
-    Route("/art", endpoint=arts),
     Route("/resume", endpoint=resume),
     Route("/search", endpoint=search_page),
     Route("/health", endpoint=health_check),

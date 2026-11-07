@@ -3,9 +3,9 @@
 A minimalist, high-performance personal portfolio and digital garden website.
 
 ## Project Structure
-- `content/`: Markdown articles and notes organized by section (`blog`, `journal`, `art`, `research`)
-- `templates/`: HTML templates for layout and pages (`base.html`, `index.html`, `projects.html`, `art.html`, `search.html`, `view.html`, `404.html`)
-- `static/`: Static assets (`static/style.css`, `static/explorer.js`, `static/images/me.png`, `static/pdfs/resume.pdf`, `static/images/art/`)
+- `content/`: Markdown articles and notes organized by section (`blog`, `journal`, `research`)
+- `templates/`: HTML templates for layout and pages (`base.html`, `index.html`, `projects.html`, `search.html`, `view.html`, `404.html`)
+- `static/`: Static assets (`static/style.css`, `static/explorer.js`, `static/images/me.png`, `static/pdfs/resume.pdf`)
 - `dev_server.py`: Local Python development server (`http://127.0.0.1:8080`)
 - `build.py`: Static site builder that compiles the site into `dist/`
 - `vercel.json`: Instant configuration for Vercel deployment
