@@ -20,10 +20,10 @@
         </ul>
         {% else %}
         <div class="folder-label flex items-center cursor-pointer text-neutral-600 dark:text-neutral-200 py-1">
-            <span class="duration-200 mr-1"><i class="toggle-icon transform transition-transform ph ph-caret-right"></i></span>
-            <span class="folder-name text-sm">{{ node.name }}</span>
+            <span class="duration-200 mr-1"><i class="toggle-icon transform transition-transform ph {% if node.depth == 0 %}ph-caret-down{% else %}ph-caret-right{% endif %}"></i></span>
+            <span class="folder-name text-sm {% if node.depth == 0 %}font-medium text-neutral-800 dark:text-neutral-100{% endif %}">{{ node.name }}</span>
         </div>
-        <ul class="folder-contents ml-4 hidden">
+        <ul class="folder-contents ml-4 {% if node.depth == 0 %}block{% else %}hidden{% endif %}">
             {% for child in node.children %}
                 {% set node = child %}
                 {% include "file_node.html" %}

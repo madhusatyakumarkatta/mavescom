@@ -39,12 +39,14 @@
             href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css"
         />
         <script src="/static/explorer.js" defer></script>
+        <script src="/static/dotgrid.js" defer></script>
         {% block meta %}{% endblock meta %}
         <title>{% block title %}{% endblock title %} | Madhu Satyakumar</title>
         <style type="text/css">
             .sidebar {
                 scrollbar-width: none;
                 transition: transform 0.3s ease-in-out;
+                z-index: 40;
             }
 
             .sidebar::-webkit-scrollbar {
@@ -117,6 +119,45 @@
                     display: none;
                 }
             }
+
+
+            #dot-grid-bg {
+                position: fixed;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                left: 0;
+                z-index: 0;
+                pointer-events: none;
+                overflow: hidden;
+            }
+
+            @media (min-width: 1024px) {
+                #dot-grid-bg {
+                    left: 18rem;
+                }
+            }
+
+            #dot-grid-canvas {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                display: block;
+                pointer-events: none;
+            }
+
+            #main-content {
+                position: relative;
+                z-index: 10;
+                isolation: isolate;
+                transform: translateZ(0);
+            }
+
+            #main-content * {
+                position: relative;
+                z-index: 1;
+            }
         </style>
         {% endblock head %}
     </head>
@@ -127,8 +168,17 @@
         <div id="sidebar-overlay" class="sidebar-overlay"></div>
 
         <div
+            id="dot-grid-bg"
+            class="fixed top-0 right-0 bottom-0 left-0 lg:left-72 pointer-events-none overflow-hidden z-0"
+            aria-hidden="true"
+        >
+            <canvas id="dot-grid-canvas" class="pointer-events-none absolute inset-0 block h-full w-full"></canvas>
+        </div>
+
+
+        <div
             id="sidebar"
-            class="sidebar h-screen w-72 overflow-y-auto top-0 left-0 fixed bg-neutral-200 dark:bg-neutral-900 p-2 border-r border-neutral-400 dark:border-neutral-700"
+            class="sidebar h-screen w-72 overflow-y-auto top-0 left-0 fixed bg-neutral-200 dark:bg-neutral-900 p-2 border-r border-neutral-400 dark:border-neutral-700 z-40"
         >
             <div
                 class="mobile-top-section lg:hidden flex justify-between items-center mb-4"
@@ -138,7 +188,6 @@
                     class="flex mobile-top-section lg:hidden justify-between px-4 items-center gap-4"
                 >
                 <div class="flex gap-2">
-                    <a href="/art" class="text-n mb-1">art</a>
                     <a href="/stuff" class="text-n mb-1">projects</a>
                 </div>
                     <div class="flex items-center gap-4">
@@ -161,7 +210,8 @@
         </div>
 
         <div
-            class="md:w-2/3 min-h-screen flex flex-col w-full lg:w-[47%] px-4 py-8"
+            id="main-content"
+            class="relative z-10 md:w-2/3 min-h-screen flex flex-col w-full lg:w-[47%] px-4 py-8 bg-neutral-100 dark:bg-neutral-950"
         >
             <div class="navbar mb-4 items-center flex w-full justify-between">
                 <div class="flex items-center gap-3">
@@ -174,7 +224,6 @@
                     <a href="/" class="font-bold text-xl">Madhu Satyakumar</a>
                 </div>
                 <div class="lg:flex items-center gap-4">
-                    <a class="hidden lg:block" href="/art">art</a>
                     <a class="hidden lg:block" href="/stuff">projects</a>
                     <i
                         id="theme-toggle"

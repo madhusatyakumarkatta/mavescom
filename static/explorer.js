@@ -3,16 +3,33 @@ document.addEventListener('DOMContentLoaded', function () {
         const folderLabel = event.target.closest('.folder-label');
         
         if (folderLabel) {
+            const clickedLink = event.target.closest('a');
+            if (clickedLink && clickedLink.getAttribute('href') && clickedLink.getAttribute('href') !== '#') {
+                return;
+            }
+
             const directory = folderLabel.closest('.directory');
             if (directory) {
-                const folderContents = directory.querySelector('.folder-contents');
+                const folderContents = directory.querySelector(':scope > .folder-contents') || directory.querySelector('.folder-contents');
+                const toggleIcon = folderLabel.querySelector('.toggle-icon');
                 
-                if (folderContents.classList.contains('hidden')) {
-                    folderContents.classList.remove('hidden');
-                    folderContents.classList.add('block');
-                } else {
-                    folderContents.classList.remove('block');
-                    folderContents.classList.add('hidden');
+                if (folderContents) {
+                    const isHidden = folderContents.classList.contains('hidden');
+                    if (isHidden) {
+                        folderContents.classList.remove('hidden');
+                        folderContents.classList.add('block');
+                        if (toggleIcon) {
+                            toggleIcon.classList.remove('ph-caret-right');
+                            toggleIcon.classList.add('ph-caret-down');
+                        }
+                    } else {
+                        folderContents.classList.remove('block');
+                        folderContents.classList.add('hidden');
+                        if (toggleIcon) {
+                            toggleIcon.classList.remove('ph-caret-down');
+                            toggleIcon.classList.add('ph-caret-right');
+                        }
+                    }
                 }
             }
         }
@@ -86,11 +103,16 @@ document.addEventListener('DOMContentLoaded', function () {
             
             let parentDirectory = activeFileLink.closest('.directory');
             while (parentDirectory) {
-                const folderContents = parentDirectory.querySelector('.folder-contents');
+                const folderContents = parentDirectory.querySelector(':scope > .folder-contents') || parentDirectory.querySelector('.folder-contents');
+                const toggleIcon = parentDirectory.querySelector(':scope > .folder-label .toggle-icon') || parentDirectory.querySelector('.toggle-icon');
                 
                 if (folderContents) {
                     folderContents.classList.remove('hidden');
                     folderContents.classList.add('block');
+                }
+                if (toggleIcon) {
+                    toggleIcon.classList.remove('ph-caret-right');
+                    toggleIcon.classList.add('ph-caret-down');
                 }
                 
                 parentDirectory = parentDirectory.parentElement.closest('.directory');

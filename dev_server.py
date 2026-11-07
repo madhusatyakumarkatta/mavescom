@@ -126,7 +126,7 @@ PROJECTS_DATA = [
     }
 ]
 
-def build_file_tree(base_path: Path, rel_path: Path = Path("")) -> List[Dict[str, Any]]:
+def build_file_tree(base_path: Path, rel_path: Path = Path(""), depth: int = 0) -> List[Dict[str, Any]]:
     full_path = base_path / rel_path
     nodes = []
     if not full_path.exists():
@@ -139,11 +139,12 @@ def build_file_tree(base_path: Path, rel_path: Path = Path("")) -> List[Dict[str
         path_str = str(rel).replace("\\", "/")
 
         if entry.is_dir():
-            children = build_file_tree(base_path, rel)
+            children = build_file_tree(base_path, rel, depth + 1)
             nodes.append({
                 "name": entry.name,
                 "path": path_str,
                 "is_dir": True,
+                "depth": depth,
                 "children": children
             })
         elif entry.suffix.lower() == ".md":
@@ -167,14 +168,19 @@ def build_file_tree(base_path: Path, rel_path: Path = Path("")) -> List[Dict[str
                     "name": name,
                     "path": trimmed,
                     "is_dir": False,
+                    "depth": depth,
                     "children": []
                 })
 
     SECTION_ORDER = {
-        "blog": 1,
-        "journal": 2,
-        "art": 3,
-        "research": 4,
+        "academia": 1,
+        "acardemia": 1,
+        "life ig": 2,
+        "research": 10,
+        "tech ig": 11,
+        "blog": 20,
+        "art": 21,
+        "journal": 22,
     }
     nodes.sort(key=lambda x: (
         not x["is_dir"],
@@ -255,7 +261,13 @@ async def view_markdown(request):
     candidates = [
         CONTENT_DIR / f"{rel_path}.md",
         CONTENT_DIR / rel_path / "index.md",
-        CONTENT_DIR / rel_path
+        CONTENT_DIR / rel_path,
+        CONTENT_DIR / "academia" / f"{rel_path}.md",
+        CONTENT_DIR / "life ig" / f"{rel_path}.md",
+        CONTENT_DIR / f"{rel_path.replace('-', ' ')}.md",
+        CONTENT_DIR / rel_path.replace('-', ' ') / "index.md",
+        CONTENT_DIR / f"{rel_path.replace(' ', '-')}.md",
+        CONTENT_DIR / rel_path.replace(' ', '-') / "index.md",
     ]
     md_file = None
     for cand in candidates:
