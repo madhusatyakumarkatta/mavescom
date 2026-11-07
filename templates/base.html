@@ -158,6 +158,25 @@
                 position: relative;
                 z-index: 1;
             }
+
+            /* Ambient text halo: cleanly separates letterforms from the background grid */
+            html[data-theme="light"] #main-content p,
+            html[data-theme="light"] #main-content a,
+            html[data-theme="light"] #main-content span,
+            html[data-theme="light"] #main-content h1,
+            html[data-theme="light"] #main-content h2,
+            html[data-theme="light"] #main-content h3 {
+                text-shadow: 0 0 10px rgba(245, 245, 245, 0.95), 0 0 3px rgba(245, 245, 245, 0.9);
+            }
+
+            html[data-theme="dark"] #main-content p,
+            html[data-theme="dark"] #main-content a,
+            html[data-theme="dark"] #main-content span,
+            html[data-theme="dark"] #main-content h1,
+            html[data-theme="dark"] #main-content h2,
+            html[data-theme="dark"] #main-content h3 {
+                text-shadow: 0 0 10px rgba(10, 10, 10, 0.95), 0 0 3px rgba(10, 10, 10, 0.9);
+            }
         </style>
         {% endblock head %}
     </head>
@@ -211,7 +230,7 @@
 
         <div
             id="main-content"
-            class="relative z-10 md:w-2/3 min-h-screen flex flex-col w-full lg:w-[47%] px-4 py-8 bg-neutral-100 dark:bg-neutral-950"
+            class="relative z-10 md:w-2/3 min-h-screen flex flex-col w-full lg:w-[47%] px-4 py-8"
         >
             <div class="navbar mb-4 items-center flex w-full justify-between">
                 <div class="flex items-center gap-3">

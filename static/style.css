@@ -915,21 +915,23 @@ html {
   scroll-behavior: smooth;
 }
 .underlined {
-  color: var(--color-neutral-500);
+  --tw-font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-900);
   text-decoration-line: underline;
   text-underline-offset: 4px;
+  &:where([data-theme=dark], [data-theme=dark] *) {
+    color: var(--color-neutral-100);
+  }
+}
+.normal-text {
+  color: var(--color-neutral-800);
   &:where([data-theme=dark], [data-theme=dark] *) {
     color: var(--color-neutral-200);
   }
 }
-.normal-text {
-  color: var(--color-neutral-600);
-  &:where([data-theme=dark], [data-theme=dark] *) {
-    color: var(--color-neutral-400);
-  }
-}
 .link {
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-800);
   text-decoration-line: underline;
   text-underline-offset: 4px;
   transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, visibility, content-visibility, overlay, pointer-events;
@@ -937,16 +939,16 @@ html {
   transition-duration: var(--tw-duration, var(--default-transition-duration));
   &:hover {
     @media (hover: hover) {
-      color: var(--color-neutral-500);
+      color: var(--color-neutral-950);
     }
   }
   &:where([data-theme=dark], [data-theme=dark] *) {
-    color: var(--color-neutral-400);
+    color: var(--color-neutral-200);
   }
   &:where([data-theme=dark], [data-theme=dark] *) {
     &:hover {
       @media (hover: hover) {
-        color: var(--color-neutral-50);
+        color: var(--color-white);
       }
     }
   }

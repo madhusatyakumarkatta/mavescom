@@ -161,8 +161,8 @@ void main() {
 
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
     const config = {
-      baseColor: isLight ? '#d4d4d8' : '#3a3446',
-      activeColor: isLight ? '#71717a' : '#384634',
+      baseColor: isLight ? '#c8cbd0' : '#3a3446',
+      activeColor: isLight ? '#64748b' : '#384634',
       shape: 'square',
       dotSize: 2,
       gap: 10,
@@ -175,9 +175,9 @@ void main() {
       shockStrength: 5,
       swell: 1.2,
       stretch: 0.5,
-      glow: 0.6,
+      glow: isLight ? 0.4 : 0.6,
       fade: 0,
-      opacity: 1,
+      opacity: isLight ? 0.45 : 0.7,
       intro: true,
       mouseInteraction: true,
       clickShock: false,
@@ -560,8 +560,10 @@ void main() {
 
     const updateThemeColors = () => {
       const isNowLight = document.documentElement.getAttribute('data-theme') === 'light';
-      config.baseColor = isNowLight ? '#d4d4d8' : '#3a3446';
-      config.activeColor = isNowLight ? '#71717a' : '#384634';
+      config.baseColor = isNowLight ? '#c8cbd0' : '#3a3446';
+      config.activeColor = isNowLight ? '#64748b' : '#384634';
+      config.opacity = isNowLight ? 0.45 : 0.7;
+      config.glow = isNowLight ? 0.4 : 0.6;
       wake();
     };
 
