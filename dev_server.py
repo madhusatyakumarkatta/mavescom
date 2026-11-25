@@ -4,10 +4,11 @@ import json
 import yaml
 from pathlib import Path
 from typing import List, Dict, Any, Tuple
+from urllib.parse import quote, unquote, urlsplit
 import jinja2
 from markdown_it import MarkdownIt
 from starlette.applications import Starlette
-from starlette.responses import HTMLResponse, RedirectResponse, JSONResponse, Response
+from starlette.responses import HTMLResponse, RedirectResponse, JSONResponse, Response, FileResponse
 from starlette.routing import Route, Mount
 from starlette.staticfiles import StaticFiles
 import uvicorn
@@ -48,25 +49,7 @@ PROJECTS_DATA = [
         "type": "Ventures & Flagship",
         "array": [
             {
-                "name": "doing",
-                "desc": "A productivity-focused technology venture designed around helping users take action rather than overthink. Responsible for product ideation, technical system design, schema modeling, and state synchronization.",
-                "tech": ["typescript", "next.js", "tailwind", "postgresql"],
-                "link": "https://github.com/madhusatyakumarkatta/doing"
-            },
-            {
-                "name": "Campus Compass",
-                "desc": "An all-in-one smart student companion platform unifying interactive campus maps, academic schedules, hostel logistics, and student services for university onboarding.",
-                "tech": ["typescript", "next.js", "tailwind", "rest api"],
-                "link": "https://github.com/madhusatyakumarkatta/amritaa-campuscompassfreshers"
-            },
-            {
-                "name": "BrailleVision",
-                "desc": "An intelligent assistive technology pipeline leveraging hardware-accelerated computer vision and topological pattern recognition to decode tactile Braille matrixes in real-time.",
-                "tech": ["java", "javafx", "opencv", "computer vision"],
-                "link": "https://github.com/madhusatyakumarkatta/Braillevision"
-            },
-            {
-                "name": "BYTEMINDS",
+                "name": "Niriksh",
                 "desc": "A domain-specific semantic search engine helping civil engineers, contractors, and MSMEs query Indian BIS/IS standards with automated compliance checks and tender specification generation.",
                 "tech": ["next.js", "python", "search algorithms"],
                 "link": "https://github.com/mannank77/BYTEMINDS"
@@ -77,50 +60,10 @@ PROJECTS_DATA = [
         "type": "AI, Systems & Mobile",
         "array": [
             {
-                "name": "Edge-AI Fall Detection",
-                "desc": "Lightweight edge-AI fall detection pipeline combining human pose estimation, motion dynamics, temporal reasoning, and occlusion recovery for real-time CPU inference.",
-                "tech": ["python", "opencv", "pose estimation", "edge ai"],
-                "link": "https://github.com/madhusatyakumarkatta"
-            },
-            {
                 "name": "Kriti",
                 "desc": "Minimalist, open-source Android music player engineered to eliminate latency and telemetry bloat with custom audio decoding and low-power background playback.",
                 "tech": ["android", "kotlin", "java", "exoplayer"],
                 "link": "https://github.com/madhusatyakumarkatta/kriti"
-            },
-            {
-                "name": "CafeMeAme",
-                "desc": "Modern web application built for a commercial cafe, featuring dynamic menu browsing, category filtering, responsive UI micro-interactions, and client caching.",
-                "tech": ["react", "next.js", "tailwind", "javascript"],
-                "link": "https://github.com/madhusatyakumarkatta/CafeMeAme"
-            }
-        ]
-    },
-    {
-        "type": "Hackathons & Community",
-        "array": [
-            {
-                "name": "ManoMitra",
-                "desc": "SIH Hackathon 2025: Early screening platform for identifying potential indicators of Autism, ADHD, and neurodevelopmental disorders, featuring an intuitive milestone tracker for parents.",
-                "tech": ["ai/ml", "healthcare", "web"],
-                "link": "https://github.com/madhusatyakumarkatta"
-            },
-            {
-                "name": "HACKxAmrita",
-                "desc": "Co-organized the university flagship hackathon, mentored participant teams on system design and debugging, and reviewed architectures.",
-                "tech": ["mentorship", "hackathon", "leadership"],
-                "link": "https://github.com/madhusatyakumarkatta"
-            }
-        ]
-    },
-    {
-        "type": "Upcoming Projects",
-        "array": [
-            {
-                "name": "Mave – AI Desktop Companion",
-                "desc": "Lightweight AI desktop companion designed to make AI accessible without app-switching. Summoned via mouse gestures to quickly search, capture ideas, save notes, and organize personal knowledge.",
-                "tech": ["ai", "desktop", "knowledge graph"],
-                "link": "https://github.com/madhusatyakumarkatta"
             }
         ]
     }
@@ -201,8 +144,42 @@ def extract_frontmatter(text: str) -> Tuple[Dict[str, Any], str]:
                 pass
     return {}, text
 
-def parse_markdown(body: str) -> Tuple[str, List[Dict[str, Any]]]:
+def _resolve_content_asset_url(url: str, source_dir: Path) -> str:
+    """Resolve a relative markdown asset URL to a root-relative path under content/."""
+    parts = urlsplit(url)
+    if parts.scheme or parts.netloc or not parts.path or parts.path.startswith(("/", "#")):
+        return url
+
+    content_root = CONTENT_DIR.resolve()
+    candidate = (source_dir / unquote(parts.path)).resolve()
+    try:
+        rel_asset = candidate.relative_to(content_root)
+    except ValueError:
+        return url
+
+    if not candidate.is_file() or candidate.suffix.lower() == ".md" or any(p.startswith(".") for p in rel_asset.parts):
+        return url
+
+    encoded_path = "/" + quote(rel_asset.as_posix(), safe="/")
+    suffix = f"?{parts.query}" if parts.query else ""
+    if parts.fragment:
+        suffix += f"#{parts.fragment}"
+    return encoded_path + suffix
+
+
+def _rewrite_relative_asset_urls(html: str, source_dir: Path) -> str:
+    return re.sub(
+        r'(<(?:img|source|video|audio)\b[^>]*?\bsrc=")([^"]+)(")',
+        lambda m: f"{m.group(1)}{_resolve_content_asset_url(m.group(2), source_dir)}{m.group(3)}",
+        html,
+        flags=re.IGNORECASE,
+    )
+
+
+def parse_markdown(body: str, source_dir: Path | None = None) -> Tuple[str, List[Dict[str, Any]]]:
     html = md_parser.render(body)
+    if source_dir is not None:
+        html = _rewrite_relative_asset_urls(html, source_dir)
     headings = []
     for match in re.finditer(r'<h([1-6])>(.*?)</h\1>', html):
         level = int(match.group(1))
@@ -246,20 +223,32 @@ async def view_markdown(request):
         CONTENT_DIR / f"{rel_path.replace(' ', '-')}.md",
         CONTENT_DIR / rel_path.replace(' ', '-') / "index.md",
     ]
+    content_root = CONTENT_DIR.resolve()
     md_file = None
     for cand in candidates:
-        if cand.is_file():
-            md_file = cand
-            break
+        if not cand.is_file():
+            continue
+        try:
+            resolved = cand.resolve()
+            rel_cand = resolved.relative_to(content_root)
+        except ValueError:
+            continue
+        if any(part.startswith(".") for part in rel_cand.parts):
+            continue
+        md_file = resolved
+        break
 
     if not md_file:
         template = jinja_env.get_template("404.html")
         tree = build_file_tree(CONTENT_DIR)
         return HTMLResponse(template.render(file_tree=tree, path=request.url.path), status_code=404)
 
+    if md_file.suffix.lower() != ".md":
+        return FileResponse(md_file)
+
     text = md_file.read_text(encoding="utf-8")
     fm, body = extract_frontmatter(text)
-    content_html, headings = parse_markdown(body)
+    content_html, headings = parse_markdown(body, source_dir=md_file.parent)
     tree = build_file_tree(CONTENT_DIR)
 
     context = {

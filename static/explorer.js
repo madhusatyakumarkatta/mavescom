@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (themeToggleBtn) {
             const htmlElement = document.documentElement;
             
-            const savedTheme = localStorage.getItem('theme') || 'dark';
+            const savedTheme = localStorage.getItem('theme') || 'light';
             htmlElement.setAttribute('data-theme', savedTheme);
             updateThemeUI(savedTheme, themeToggleBtn);
             
@@ -51,7 +51,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 htmlElement.setAttribute('data-theme', newTheme);
                 localStorage.setItem('theme', newTheme);
                 
-                updateThemeUI(newTheme, themeToggleBtn);
+                ['theme-toggle', 'mobile-theme-toggle'].forEach(id => {
+                    const btn = document.getElementById(id);
+                    if (btn) updateThemeUI(newTheme, btn);
+                });
             });
         }
     }
@@ -121,4 +124,46 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     
     expandToCurrentFile();
+
+    const lightbox = document.getElementById('image-lightbox');
+    const lightboxImg = document.getElementById('image-lightbox-img');
+    const lightboxClose = document.getElementById('image-lightbox-close');
+
+    if (lightbox && lightboxImg) {
+        const openLightbox = (img) => {
+            lightboxImg.src = img.currentSrc || img.src;
+            lightboxImg.alt = img.alt || '';
+            lightbox.classList.add('open');
+            lightbox.setAttribute('aria-hidden', 'false');
+        };
+
+        const closeLightbox = () => {
+            lightbox.classList.remove('open');
+            lightbox.setAttribute('aria-hidden', 'true');
+            lightboxImg.removeAttribute('src');
+        };
+
+        document.addEventListener('click', function (event) {
+            const img = event.target.closest('img[data-lightbox], .markdown-content img');
+            if (img && !img.closest('a')) {
+                openLightbox(img);
+            }
+        });
+
+        lightbox.addEventListener('click', function (event) {
+            if (event.target === lightbox) {
+                closeLightbox();
+            }
+        });
+
+        if (lightboxClose) {
+            lightboxClose.addEventListener('click', closeLightbox);
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && lightbox.classList.contains('open')) {
+                closeLightbox();
+            }
+        });
+    }
 });

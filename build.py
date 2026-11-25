@@ -15,11 +15,11 @@ from dev_server import (
 def build():
     dist = BASE_DIR / "dist"
     if dist.exists():
-        shutil.rmtree(dist)
-    dist.mkdir(parents=True)
+        shutil.rmtree(dist, ignore_errors=True)
+    dist.mkdir(parents=True, exist_ok=True)
 
     # 1. Copy static files
-    shutil.copytree(STATIC_DIR, dist / "static")
+    shutil.copytree(STATIC_DIR, dist / "static", dirs_exist_ok=True)
 
     # 2. Build file tree
     tree = build_file_tree(CONTENT_DIR)
@@ -52,14 +52,24 @@ def build():
         encoding="utf-8"
     )
 
-    # 8. Render all markdown files in content/
+    # 8. Copy non-markdown assets from content/ and render all markdown files
+    for asset in CONTENT_DIR.rglob("*"):
+        if not asset.is_file() or asset.suffix.lower() == ".md":
+            continue
+        rel_asset = asset.relative_to(CONTENT_DIR)
+        if any(part.startswith(".") for part in rel_asset.parts):
+            continue
+        dest_asset = dist / rel_asset
+        dest_asset.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(asset, dest_asset)
+
     view_tpl = jinja_env.get_template("view.html")
     for md_file in CONTENT_DIR.rglob("*.md"):
         rel_path = md_file.relative_to(CONTENT_DIR)
         rel_str = str(rel_path.with_suffix("")).replace("\\", "/")
         text = md_file.read_text(encoding="utf-8")
         fm, body = extract_frontmatter(text)
-        content_html, headings = parse_markdown(body)
+        content_html, headings = parse_markdown(body, source_dir=md_file.parent)
         context = {
             "file_tree": tree,
             "content": content_html,
