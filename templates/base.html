@@ -232,6 +232,25 @@
             #image-lightbox-close:hover {
                 background: rgba(38, 38, 38, 0.95);
             }
+
+            .brand-name {
+                font-weight: 800;
+                letter-spacing: -0.025em;
+                line-height: 1.15;
+            }
+
+            .brand-avatar {
+                width: 3rem;
+                height: 3rem;
+                flex-shrink: 0;
+            }
+
+            @media (min-width: 768px) {
+                .brand-avatar {
+                    width: 3.5rem;
+                    height: 3.5rem;
+                }
+            }
         </style>
         {% endblock head %}
     </head>
@@ -294,9 +313,9 @@
                         onerror="this.src='https://github.com/madhusatyakumarkatta.png'"
                         alt="Madhu Satyakumar"
                         data-lightbox
-                        class="h-10 w-10 rounded-full object-cover cursor-pointer"
+                        class="brand-avatar rounded-full object-cover cursor-pointer"
                     />
-                    <a href="/" class="font-bold text-xl">Madhu Satyakumar</a>
+                    <a href="/" class="brand-name font-bold text-2xl md:text-3xl">Madhu Satyakumar</a>
                 </div>
                 <div class="lg:flex items-center gap-4">
                     <a class="hidden lg:block" href="/stuff">projects</a>
