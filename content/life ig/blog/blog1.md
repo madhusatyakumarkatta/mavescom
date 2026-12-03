@@ -1,5 +1,5 @@
 ---
-title: ISOLATION FOREST 
+title: null
 date: 2026-11-26
 author: Madhu Satyakumar
 draft: False
