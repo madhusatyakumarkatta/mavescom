@@ -71,14 +71,14 @@ def build():
         fm, body = extract_frontmatter(text)
         content_html, headings = parse_markdown(body, source_dir=md_file.parent)
         context = {
+            **fm,
             "file_tree": tree,
             "content": content_html,
             "headings": headings,
             "file_path": rel_str,
             "path": f"/{rel_str}",
-            "title": fm.get("title", md_file.stem),
-            "draft": fm.get("draft", False),
-            **fm
+            "title": fm.get("title") or md_file.stem,
+            "draft": bool(fm.get("draft", False)),
         }
         out_page_dir = dist / rel_str
         out_page_dir.mkdir(parents=True, exist_ok=True)

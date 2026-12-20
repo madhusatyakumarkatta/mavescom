@@ -100,7 +100,7 @@ def build_file_tree(base_path: Path, rel_path: Path = Path(""), depth: int = 0) 
                     if len(parts) >= 3:
                         fm = yaml.safe_load(parts[1])
                         if isinstance(fm, dict):
-                            name = fm.get("title", name)
+                            name = str(fm.get("title") or name)
                             is_draft = bool(fm.get("draft", False))
             except Exception:
                 pass
@@ -252,14 +252,14 @@ async def view_markdown(request):
     tree = build_file_tree(CONTENT_DIR)
 
     context = {
+        **fm,
         "file_tree": tree,
         "content": content_html,
         "headings": headings,
         "file_path": rel_path,
         "path": request.url.path,
-        "title": fm.get("title", md_file.stem),
-        "draft": fm.get("draft", False),
-        **fm
+        "title": fm.get("title") or md_file.stem,
+        "draft": bool(fm.get("draft", False)),
     }
     template = jinja_env.get_template("view.html")
     html = template.render(**context)
