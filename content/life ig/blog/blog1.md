@@ -1,5 +1,5 @@
 ---
-title: null
+title : Anomaly Detection using Isolation Forest
 date: 2026-11-26
 author: Madhu Satyakumar
 draft: False
