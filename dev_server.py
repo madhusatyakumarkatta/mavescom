@@ -133,7 +133,7 @@ VISIONBOARD_PASS_SHA256 = os.environ.get(
     "VISIONBOARD_PASS_SHA256",
     "8e704a78f4e44e67746d847e1ed73dcf64c6cdb73567552fea927ac74f75afad",
 )
-MAX_VISIONBOARD_BYTES = 512 * 1024
+MAX_VISIONBOARD_BYTES = 2 * 1024 * 1024
 _RASTER_DATA_URI_RE = re.compile(r"^data:image/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$")
 _LOCAL_ASSET_RE = re.compile(r"^/static/[A-Za-z0-9._/\-]+$")
 
@@ -159,7 +159,7 @@ def _safe_img_src(src: Any) -> str:
     if not isinstance(src, str):
         return ""
     s = src.strip()
-    if len(s) > 400_000:
+    if len(s) > 1_500_000:
         return ""
     if _RASTER_DATA_URI_RE.match(s):
         return s
