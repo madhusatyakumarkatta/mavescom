@@ -15,20 +15,20 @@
 {% endblock meta %}
 {% block content %}
 <div id="projects-container" class="w-full">
-    <div class="border-b border-[#e2e8f0] px-5 lg:px-8 py-10 lg:py-12">
+    <div class="border-b border-[#222222] px-5 lg:px-8 py-10 lg:py-12">
         <div class="font-mono text-xs uppercase tracking-[0.06em] text-[#747474] mb-3 foundry-nowrap">
-            CATALOG // {{ projects | length }} DISCIPLINES
+            CATALOG // 03 PUBLIC REPOSITORIES
         </div>
         <h1 class="foundry-specimen text-[clamp(3.2rem,10vw,8.5rem)] leading-[0.92] text-[#efefef] foundry-nowrap">
             PROJECTS<span class="text-[#ff4d00]">.</span>
         </h1>
-        <p class="mt-6 max-w-[48ch] text-[15px] md:text-[16px] leading-[1.5] text-[#efefef]">
-            Systems, applications, and developer tools built across web platforms, applied AI, and Android audio pipelines.
+        <p class="mt-6 max-w-[52ch] foundry-copy">
+            SYSTEMS, APPLICATIONS, AND DEVELOPER TOOLS BUILT ACROSS WEB PLATFORMS, APPLIED AI, AND ANDROID AUDIO PIPELINES.
         </p>
     </div>
 
     {% for category in projects %}
-        <section class="w-full border-b border-[#e2e8f0] last:border-b-0">
+        <section class="w-full border-b border-[#222222] last:border-b-0">
             <div class="border-b border-[#3a3a3a] px-5 lg:px-8 py-3 flex items-center justify-between font-mono text-xs uppercase tracking-[0.06em] foundry-nowrap">
                 <div class="foundry-section-header">
                     <span class="foundry-bracket" aria-hidden="true"></span>
@@ -54,24 +54,13 @@
                             </div>
                         </div>
 
-                        <div class="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-                            <div class="{% if project.image %}lg:col-span-6{% else %}lg:col-span-12{% endif %}">
-                                <h2 class="foundry-specimen-alt text-[clamp(2rem,4.6vw,4.25rem)] leading-[0.95] text-[#efefef] foundry-nowrap">
-                                    {{ project.name }}
-                                </h2>
-                                <p class="mt-4 max-w-[48ch] text-[15px] md:text-[16px] leading-[1.5] text-[#efefef]">
-                                    {{ project.desc }}
-                                </p>
-                            </div>
-                            {% if project.image %}
-                            <div class="lg:col-span-6">
-                                <a href="{{ link_url }}" target="_blank"
-                                    class="block border border-[#3a3a3a] hover:border-[#ff4d00] rounded-[2.8px] overflow-hidden transition group">
-                                    <img src="{{ project.image }}" alt="{{ project.name }}"
-                                        class="w-full aspect-video object-cover object-top opacity-85 group-hover:opacity-100 transition" />
-                                </a>
-                            </div>
-                            {% endif %}
+                        <div class="mt-7">
+                            <h2 class="foundry-specimen-alt text-[clamp(2rem,4.6vw,4.25rem)] leading-[0.95] text-[#efefef] foundry-nowrap">
+                                {{ project.name }}
+                            </h2>
+                            <p class="mt-4 max-w-[54ch] foundry-copy">
+                                {{ project.desc }}
+                            </p>
                         </div>
                     </article>
                 {% endfor %}

@@ -38,55 +38,25 @@ jinja_env.filters["json_encode"] = json.dumps
 
 PROJECTS_DATA = [
     {
-        "type": "Ventures & Flagship",
-        "array": [
-            {
-                "name": "Niriksh",
-                "desc": "A domain-specific semantic search engine helping civil engineers, contractors, and MSMEs query Indian BIS/IS standards with automated compliance checks and tender specification generation.",
-                "tech": ["next.js", "python", "search algorithms"],
-                "link": "https://github.com/mannank77/BYTEMINDS",
-                "image": "/static/images/niriksh.jpg"
-            },
-            {
-                "name": "doing",
-                "desc": "A productivity-focused technology venture architected to help users take action rather than overthink, featuring sub-100ms workflow interactions and schema-driven state synchronization.",
-                "tech": ["next.js", "typescript", "postgresql"],
-                "link": "https://github.com/madhusatyakumarkatta/doing"
-            }
-        ]
-    },
-    {
-        "type": "AI, Systems & Mobile",
+        "type": "Public Repositories",
         "array": [
             {
                 "name": "Kriti",
-                "desc": "Minimalist, open-source Android music player engineered to eliminate latency and telemetry bloat with custom audio decoding and low-power background playback.",
-                "tech": ["android", "kotlin", "java", "exoplayer"],
+                "desc": "Minimalist, open-source Android music player engineered in Kotlin to eliminate latency and telemetry bloat with custom audio decoding.",
+                "tech": ["android", "kotlin", "exoplayer"],
                 "link": "https://github.com/madhusatyakumarkatta/kriti"
             },
             {
-                "name": "BrailleVision",
-                "desc": "Hardware-accelerated computer vision pipeline decoding tactile Braille in real time via topological dot matrix alignment and reactive JavaFX transcription.",
-                "tech": ["java", "javafx", "opencv", "vision"],
-                "link": "https://github.com/madhusatyakumarkatta/Braillevision"
-            }
-        ]
-    },
-    {
-        "type": "Web & Ephemeral Tools",
-        "array": [
-            {
                 "name": "temp",
                 "desc": "Account-free online clipboard for temporary text and file sharing with 8-character access codes, server-enforced UTC expiry, and automatic storage cleanup.",
-                "tech": ["next.js", "typescript", "drizzle orm", "supabase"],
-                "link": "https://github.com/madhusatyakumarkatta/temp",
-                "image": "/static/images/temp.png"
+                "tech": ["typescript", "next.js", "supabase"],
+                "link": "https://github.com/madhusatyakumarkatta/temp"
             },
             {
-                "name": "Campus Compass",
-                "desc": "All-in-one student companion unifying interactive campus maps, academic timetables, hostel logistics, and club directories.",
-                "tech": ["next.js", "typescript", "tailwind"],
-                "link": "https://github.com/madhusatyakumarkatta/amritaa-campuscompassfreshers"
+                "name": "Niriksh",
+                "desc": "Domain-specific semantic search engine helping civil engineers, contractors, and MSMEs query Indian BIS/IS standards with automated compliance checks.",
+                "tech": ["typescript", "next.js", "python"],
+                "link": "https://github.com/madhusatyakumarkatta/niriksh"
             }
         ]
     }
@@ -138,18 +108,27 @@ def build_file_tree(base_path: Path, rel_path: Path = Path(""), depth: int = 0) 
                     "children": []
                 })
 
+    if depth == 0:
+        project_total = sum(len(cat.get("array", [])) for cat in PROJECTS_DATA)
+        nodes.append({
+            "name": "projects",
+            "path": "stuff",
+            "href": "/stuff",
+            "count": project_total,
+            "is_dir": False,
+            "depth": 0,
+            "children": []
+        })
+
     SECTION_ORDER = {
-        "academia": 1,
-        "acardemia": 1,
-        "life ig": 2,
-        "research": 10,
-        "tech ig": 11,
-        "blog": 20,
-        "journal": 22,
+        "research": 1,
+        "projects": 2,
+        "academia": 3,
+        "journal": 4,
     }
     nodes.sort(key=lambda x: (
-        not x["is_dir"],
         SECTION_ORDER.get(x["name"].lower(), 99),
+        not x["is_dir"],
         x["name"].lower()
     ))
     return nodes
@@ -354,8 +333,6 @@ async def view_markdown(request):
         CONTENT_DIR / f"{rel_path}.md",
         CONTENT_DIR / rel_path / "index.md",
         CONTENT_DIR / rel_path,
-        CONTENT_DIR / "academia" / f"{rel_path}.md",
-        CONTENT_DIR / "life ig" / f"{rel_path}.md",
         CONTENT_DIR / f"{rel_path.replace('-', ' ')}.md",
         CONTENT_DIR / rel_path.replace('-', ' ') / "index.md",
         CONTENT_DIR / f"{rel_path.replace(' ', '-')}.md",
@@ -409,6 +386,12 @@ async def search_index(request):
 async def health_check(request):
     return JSONResponse({"status": "ok", "author": "Madhu Satyakumar"})
 
+class NoCacheStaticFiles(StaticFiles):
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-store, must-revalidate"
+        return response
+
 routes = [
     Route("/", endpoint=index),
     Route("/stuff", endpoint=projects),
@@ -416,7 +399,7 @@ routes = [
     Route("/search", endpoint=search_page),
     Route("/search-index.json", endpoint=search_index),
     Route("/health", endpoint=health_check),
-    Mount("/static", app=StaticFiles(directory=str(STATIC_DIR)), name="static"),
+    Mount("/static", app=NoCacheStaticFiles(directory=str(STATIC_DIR)), name="static"),
     Route("/{path:path}", endpoint=view_markdown)
 ]
 

@@ -16,7 +16,7 @@
 
 {% block content %}
 <div class="w-full">
-    <div class="border-b border-[#e2e8f0] px-5 lg:px-8 py-8 lg:py-10">
+    <div class="border-b border-[#222222] px-5 lg:px-8 py-8 lg:py-10">
         <div class="font-mono text-xs uppercase tracking-[0.06em] text-[#747474] mb-3 foundry-nowrap">
             INDEX QUERY // FULL-TEXT CLIENT SEARCH
         </div>
@@ -28,7 +28,7 @@
             <div class="flex gap-2">
                 <input id="search-input" type="text" name="q" value="{{ query | default(value='') }}"
                     autocomplete="off"
-                    class="flex-grow px-3.5 py-2.5 border border-[#e2e8f0] rounded-[2.8px] focus:outline-none focus:border-[#ff4d00] bg-[#121212] text-[#efefef] placeholder:text-[#747474] font-mono text-sm"
+                    class="flex-grow px-3.5 py-2.5 border border-[#2a2a2a] rounded-[2.8px] focus:outline-none focus:border-[#ff4d00] bg-[#0a0a0a] text-[#efefef] placeholder:text-[#747474] font-mono text-sm"
                     placeholder="QUERY POSTS, NOTES, PROJECTS...">
                 <button type="submit" aria-label="Search"
                     class="foundry-btn-accent shrink-0 px-5">
@@ -47,7 +47,7 @@
             <p class="font-mono text-xs uppercase tracking-[0.04em] text-[#747474] mb-6 foundry-nowrap">
                 FOUND {{ results | length }} MATCH{% if results | length != 1 %}ES{% endif %} FOR "{{ query }}"
             </p>
-            <div class="divide-y divide-[#3a3a3a] border-t border-b border-[#e2e8f0]">
+            <div class="divide-y divide-[#222222] border-t border-b border-[#222222]">
                 {% for item in results %}
                 <div class="py-5">
                     <h3 class="mb-2 flex items-center gap-3">
@@ -65,7 +65,7 @@
                 {% endfor %}
             </div>
         {% else %}
-            <div class="p-4 border border-[#e2e8f0] rounded-[2.8px] font-mono text-xs uppercase tracking-[0.04em] text-[#747474]">
+            <div class="p-4 border border-[#262626] rounded-[2.8px] font-mono text-xs uppercase tracking-[0.04em] text-[#747474]">
                 NO RESULTS FOUND FOR "{{ query }}".
             </div>
         {% endif %}
@@ -221,7 +221,7 @@
             container.appendChild(count);
 
             const list = document.createElement("div");
-            list.className = "divide-y divide-[#3a3a3a] border-t border-b border-[#e2e8f0]";
+            list.className = "divide-y divide-[#222222] border-t border-b border-[#222222]";
 
             for (const result of results) {
                 const item = document.createElement("div");

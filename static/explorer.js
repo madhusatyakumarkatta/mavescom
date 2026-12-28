@@ -17,6 +17,24 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (folderContents) {
                     const isHidden = folderContents.classList.contains('hidden');
                     if (isHidden) {
+                        // Collapse sibling folders so only the clicked section stays open
+                        const parentList = directory.parentElement;
+                        if (parentList) {
+                            parentList.querySelectorAll(':scope > .directory').forEach((sib) => {
+                                if (sib === directory) return;
+                                const sibContents = sib.querySelector(':scope > .folder-contents');
+                                const sibIcon = sib.querySelector(':scope > .folder-label .toggle-icon');
+                                if (sibContents) {
+                                    sibContents.classList.remove('block');
+                                    sibContents.classList.add('hidden');
+                                }
+                                if (sibIcon) {
+                                    sibIcon.classList.remove('ph-caret-down');
+                                    sibIcon.classList.add('ph-caret-right');
+                                }
+                            });
+                        }
+
                         folderContents.classList.remove('hidden');
                         folderContents.classList.add('block');
                         if (toggleIcon) {
@@ -32,33 +50,6 @@ document.addEventListener('DOMContentLoaded', function () {
                         }
                     }
                 }
-            }
-            return;
-        }
-
-        const specimenBtn = event.target.closest('.specimen-toggle');
-        if (specimenBtn) {
-            const card = specimenBtn.closest('[data-specimen-card]');
-            if (!card) return;
-            const display = card.querySelector('.specimen-display');
-            const preview = card.querySelector('.specimen-preview');
-            if (!display || !preview) return;
-
-            const current = specimenBtn.dataset.mode || 'split';
-            if (current === 'split') {
-                specimenBtn.dataset.mode = 'type';
-                specimenBtn.textContent = '[ Aa ONLY ]';
-                preview.classList.add('hidden');
-            } else if (current === 'type') {
-                specimenBtn.dataset.mode = 'img';
-                specimenBtn.textContent = '[ IMG FOCUS ]';
-                preview.classList.remove('hidden');
-                display.classList.add('hidden');
-            } else {
-                specimenBtn.dataset.mode = 'split';
-                specimenBtn.textContent = '[ Aa / IMG ]';
-                preview.classList.remove('hidden');
-                display.classList.remove('hidden');
             }
             return;
         }
@@ -216,6 +207,24 @@ document.addEventListener('DOMContentLoaded', function () {
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape' && lightbox.classList.contains('open')) {
                 closeLightbox();
+            }
+        });
+    }
+
+    const headerSearchInput = document.getElementById('header-search-input');
+    if (headerSearchInput) {
+        document.addEventListener('keydown', function (event) {
+            if (
+                event.key === '/' &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.altKey &&
+                !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') &&
+                !document.activeElement?.isContentEditable
+            ) {
+                event.preventDefault();
+                headerSearchInput.focus();
+                headerSearchInput.select();
             }
         });
     }

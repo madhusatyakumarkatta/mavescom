@@ -1,24 +1,31 @@
 <li class="{% if node.is_dir %}directory mb-2{% else %}file mb-1.5{% endif %}">
     {% if node.is_dir %}
-        <div class="folder-label flex items-center justify-between cursor-pointer py-1 font-mono text-[12px] uppercase tracking-[0.05em] text-[#efefef] hover:text-[#ff4d00] transition foundry-nowrap">
-            <span class="flex items-center gap-1.5 min-w-0">
-                <span class="duration-150 text-[#747474]"><i class="toggle-icon transform transition-transform ph {% if node.depth == 0 %}ph-caret-down{% else %}ph-caret-right{% endif %}"></i></span>
-                <span class="folder-name truncate {% if node.depth == 0 %}font-bold{% endif %}">{{ node.name }}</span>
-            </span>
-            <span class="text-[11px] text-[#747474] shrink-0">{{ node.children | length }}</span>
+        <div class="folder-label inline-flex items-center gap-2 cursor-pointer group max-w-full foundry-nowrap">
+            <i class="toggle-icon hidden ph ph-caret-right" aria-hidden="true"></i>
+            <span class="folder-name foundry-pill group-hover:border-[#ff4d00] group-hover:text-[#ff4d00] min-w-0">{{ node.name }}</span>
+            {% if node.children | length > 0 %}
+                <span class="font-mono text-[13px] font-bold text-[#ff4d00] shrink-0">{{ node.children | length }}</span>
+            {% endif %}
         </div>
-        <ul class="folder-contents ml-3 pl-2.5 border-l border-[#3a3a3a] mt-1 {% if node.depth == 0 %}block{% else %}hidden{% endif %}">
+        <ul class="folder-contents ml-3 pl-3 border-l border-[#1f1f1f] mt-2 space-y-2 hidden">
             {% for child in node.children %}
                 {% set node = child %}
                 {% include "file_node.html" %}
             {% endfor %}
             {% if not node.children %}
-                <li class="py-1 font-mono text-[11px] uppercase tracking-[0.04em] text-[#747474]">EMPTY</li>
+                <li class="py-0.5 font-mono text-[11px] uppercase tracking-[0.04em] text-[#747474]">EMPTY</li>
             {% endif %}
         </ul>
+    {% elif node.href %}
+        <div class="inline-flex items-center gap-2 max-w-full foundry-nowrap mb-0.5">
+            <a href="{{ node.href }}" class="foundry-pill nav-tag">{{ node.name }}</a>
+            {% if node.count %}
+                <span class="font-mono text-[13px] font-bold text-[#ff4d00] shrink-0">{{ node.count }}</span>
+            {% endif %}
+        </div>
     {% else %}
-        <a href="/{{ node.path }}" class="file-link foundry-tag w-full !py-1.5 !px-2.5 !text-[11px] foundry-nowrap">
-            <span class="truncate">{{ node.name }}</span>
+        <a href="/{{ node.path }}" class="file-link foundry-pill !text-[12.5px] foundry-nowrap">
+            {{ node.name }}
         </a>
     {% endif %}
 </li>
