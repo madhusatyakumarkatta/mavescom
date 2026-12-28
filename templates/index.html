@@ -1,92 +1,443 @@
-{% extends "base.html" %} {% block title %}index{% endblock title %} {% block
-head %} {{ super() }}
-{% endblock head %} {% block meta %}
-<meta property="og:title" content="Madhu Satyakumar's site" />
+{% extends "base.html" %}
+{% block full_title %}mavescom{% endblock full_title %}
+{% block header_path %}ARCHIVE{% endblock header_path %}
+{% block head %}
+{{ super() }}
+<script src="/static/foundry-hero.js?v=16" defer></script>
+<script src="/static/visionboard.js?v=5" defer></script>
+<script src="/static/foundry-banner.js?v=3" defer></script>
+{% endblock head %}
+{% block meta %}
+<meta property="og:title" content="mavescom — Madhu Satyakumar" />
 <meta property="og:url" content="https://github.com/madhusatyakumarkatta" />
 <meta property="og:image" content="/og/web/index.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta property="og:type" content="article" />
-<meta property="og:description" content="Personal website, projects, and portfolio of Madhu Satyakumar" />
-
-<meta property="twitter:description" content="Personal website, projects, and portfolio of Madhu Satyakumar" />
-<meta name="twitter:title" content="Madhu Satyakumar's site" />
+<meta property="og:description" content="Personal workbench, projects, and digital garden of Madhu Satyakumar" />
+<meta property="twitter:description" content="Personal workbench, projects, and digital garden of Madhu Satyakumar" />
+<meta name="twitter:title" content="mavescom — Madhu Satyakumar" />
 <meta property="twitter:image" content="/og/web/index.png" />
 {% endblock meta %}
+
 {% block content %}
-<p class="text-n normal-text">
-    I’m <span class="underlined">Madhu Satyakumar</span>. I don't like staying in one lane, so I write code for a bit of
-    everything—<span class="underlined">scalable backends</span>, <span class="underlined">full-stack web apps</span>,
-    and <span class="underlined">applied AI</span>.
-</p>
-<p class="text-n normal-text mt-4">
-    Currently a CS undergrad at <span class="underlined">Amrita (Amaravati)</span>, I spend my time exploring where
-    traditional software engineering meets machine learning. Lately, I’ve been tinkering with <span
-        class="underlined">Edge AI</span> and teaching computers how to 'see' through <span class="underlined">computer
-        vision</span>.
-</p>
-<p class="text-n normal-text mt-4">
-    Software Developer · Freelance Engineer. Open to high-impact technical collaborations—reach out at
-    <a href="mailto:kmadhusatyakumar@gmail.com" class="link">kmadhusatyakumar@gmail.com</a>
-</p>
+<!-- HERO EXHIBITION (3D Dithered Sculpture + Basement Outlined/Solid) -->
+<section class="w-full">
+    <div class="px-5 lg:px-8 pt-2 pb-10 lg:pb-14">
+        <div class="grid grid-cols-1 lg:grid-cols-[480px_1fr] xl:grid-cols-[510px_1fr] gap-6 items-stretch">
+            <!-- Left Column: Title + Bio + CTAs -->
+            <div class="flex flex-col justify-between gap-7">
+                <div>
+                    <div class="foundry-nowrap select-none">
+                        <h1 class="basement-heading text-[clamp(2.35rem,3.95vw,3.95rem)] leading-[0.92] tracking-[-0.03em]">
+                            <span class="basement-outlined block">MADHU</span>
+                            <span class="block text-[#efefef]">SATYAKUMAR<span class="text-[#ff4d00]">.</span></span>
+                        </h1>
+                    </div>
 
-<div class="flex flex-wrap gap-5 mt-4">
-    <a href="/static/pdfs/resume.pdf" target="_blank" class="underlined"><i class="ph-thin ph-file"></i> resume</a>
-    <a href="https://github.com/madhusatyakumarkatta" target="_blank" class="underlined"><i
-            class="ph-thin ph-github-logo"></i> github</a>
-    <a href="https://linkedin.com/in/madhusatyakumarkatta" target="_blank" class="underlined"><i
-            class="ph-thin ph-linkedin-logo"></i> linkedin</a>
-    <a href="https://www.instagram.com/maaveyyy/" target="_blank" class="underlined"><i
-            class="ph-thin ph-instagram-logo"></i> instagram</a>
-</div>
+                    <div class="mt-5 foundry-nowrap">
+                        <a href="#specimen-01" class="basement-underlined basement-heading text-xs md:text-sm tracking-[0.02em] text-[#efefef]">
+                            <span>EXPLORE SELECTED WORKBENCH DOWNSTAIRS</span>
+                            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                <path d="M12.813 14.924L1.373 3.484l2.279-2.277 11.439 11.44.854.853V1h3.222v18h-18v-3.222h12.5l-.854-.854z" stroke="#efefef" />
+                            </svg>
+                        </a>
+                    </div>
 
-<div class="mt-6 text-n normal-text">some projects</div>
-<div class="flex flex-wrap w-full">
-    <div class="md:pr-2 pr-0 py-2 w-full md:w-1/2">
-        <a href="https://github.com/mannank77/BYTEMINDS" target="_blank"
-            class="container group flex flex-col">
-            <img src="/static/images/niriksh.jpg" alt="niriksh"
-                class="w-full aspect-video object-cover object-top opacity-70 group-hover:opacity-100 transition-all" />
-            <p class="text-n mt-2 text-[#1f2228] dark:text-[#e2e5ea]">
-                niriksh
-            </p>
-            <p class="text-sm normal-text">
-                semantic search &amp; compliance checker for indian bis/is standards
-            </p>
-        </a>
+                    <div class="mt-7 space-y-4 foundry-copy">
+                        <p>
+                            I’M <span class="text-[#efefef] underlined">MADHU SATYAKUMAR</span>. I DON'T LIKE STAYING IN ONE LANE, SO I WRITE CODE FOR A BIT OF EVERYTHING — <span class="text-[#efefef] underlined">SCALABLE BACKENDS</span>, <span class="text-[#efefef] underlined">FULL-STACK WEB APPS</span>, AND <span class="text-[#efefef] underlined">APPLIED AI</span>.
+                        </p>
+                        <p>
+                            CURRENTLY A CS UNDERGRAD AT <span class="text-[#efefef] underlined">AMRITA (AMARAVATI)</span>, EXPLORING WHERE TRADITIONAL SOFTWARE ENGINEERING MEETS MACHINE LEARNING — LATELY TINKERING WITH <span class="text-[#efefef] underlined">EDGE AI</span> AND <span class="text-[#efefef] underlined">COMPUTER VISION</span>.
+                        </p>
+                        <p class="text-[#787878]">
+                            SOFTWARE DEVELOPER · FREELANCE ENGINEER — OPEN TO HIGH-IMPACT COLLABORATIONS AT
+                            <a href="mailto:kmadhusatyakumar@gmail.com" class="text-[#efefef] underline decoration-[#ff4d00] underline-offset-4 hover:text-[#ff4d00]">KMADHUSATYAKUMAR@GMAIL.COM</a>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2 foundry-nowrap">
+                    <a href="/static/pdfs/resume.pdf" target="_blank" rel="noopener noreferrer" class="foundry-btn-accent">
+                        <span>RESUME PDF</span>
+                        <span>↗</span>
+                    </a>
+                    <a href="/stuff" class="foundry-btn-ghost">
+                        <span>EXPLORE PROJECTS</span>
+                    </a>
+                    <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="foundry-btn-ghost">
+                        <span>GITHUB</span>
+                    </a>
+                    <a href="https://linkedin.com/in/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="foundry-btn-ghost">
+                        <span>LINKEDIN</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Column: Bayer-Dithered Image Canvas -->
+            <div class="min-w-0 flex flex-col foundry-nowrap">
+                <div id="foundry-hero-stage"
+                    class="relative w-full min-h-[320px] sm:min-h-[380px] lg:min-h-0 lg:flex-1 bg-[#080808] overflow-hidden cursor-grab active:cursor-grabbing select-none">
+                    <canvas id="foundry-hero-canvas" class="block w-full h-full"></canvas>
+                </div>
+
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.04em]">
+                    <a href="#specimen-01" class="text-[#efefef] hover:text-[#ff4d00] transition">
+                        CHECK THEM ALL, DOWNSTAIRS.
+                    </a>
+                    <span class="text-[#747474]">
+                        © <span class="text-[#efefef] underline underline-offset-4">MADHU SATYAKUMAR</span> 2026
+                        <span class="text-[#ff4d00] ml-1" aria-hidden="true">▼</span>
+                    </span>
+                </div>
+            </div>
+        </div>
     </div>
-    <div class="pl-0 md:pl-2 py-2 w-full md:w-1/2">
-        <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank"
-            class="container group flex flex-col">
-            <img src="/static/images/temp.png" alt="temp"
-                class="w-full aspect-video object-cover object-top opacity-70 group-hover:opacity-100 transition-all" />
-            <p class="text-n mt-2 text-[#1f2228] dark:text-[#e2e5ea]">
-                temp
-            </p>
-            <p class="text-sm normal-text">
-                account-free ephemeral clipboard with auto-expiring codes
-            </p>
-        </a>
+</section>
+
+<!-- SPECIMEN 01: NIRIKSH -->
+<section id="specimen-01" class="w-full pt-8" data-specimen-card>
+    <div class="px-5 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.04em] foundry-nowrap">
+        <div class="flex items-center gap-3">
+            <span class="text-[#efefef]">01 / NIRIKSH</span>
+            <span class="text-[#747474] hidden sm:inline">BYTEMINDS</span>
+        </div>
+        <div class="flex items-center gap-4 text-[#747474]">
+            <span>NEXT.JS / PYTHON / BIS-IS</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="https://github.com/mannank77/BYTEMINDS" target="_blank" rel="noopener noreferrer" class="foundry-btn-accent py-1.5 px-3">SOURCE ↗</a>
+            <a href="/stuff" class="foundry-btn-ghost py-1.5 px-3">EXPLORE</a>
+        </div>
     </div>
-</div>
-<p class="text-n normal-text mt-4">
-    <a href="https://github.com/madhusatyakumarkatta/kriti" target="_blank" class="link">kriti</a> -
-    minimalist, low-latency open-source android music player in kotlin
-</p>
-<p class="text-n normal-text mt-2">
-    <a href="https://github.com/madhusatyakumarkatta/Braillevision" target="_blank" class="link">braillevision</a> -
-    real-time tactile braille decoder using computer vision
-</p>
-<p class="text-n normal-text mt-2">
-    <a href="https://github.com/madhusatyakumarkatta/amritaa-campuscompassfreshers" target="_blank" class="link">campus compass</a> -
-    all-in-one campus navigation and student guide
-</p>
-<p class="text-n normal-text mt-2">
-    <a href="https://github.com/madhusatyakumarkatta/doing" target="_blank" class="link">doing</a> -
-    action-first productivity workspace in next.js and postgres
-</p>
 
-<p class="text-n normal-text mt-2">
-    you can check out all of them <a href="/stuff" class="link">here</a>
-</p>
+    <div class="px-5 lg:px-8 py-10 lg:py-14">
+        <div class="specimen-display foundry-nowrap">
+            <div class="foundry-specimen text-[clamp(3.2rem,10.5vw,9.5rem)] leading-[0.92] text-[#efefef]">
+                NIRIKSH<span class="text-[#ff4d00]">.</span>
+            </div>
+        </div>
 
+        <div class="mt-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div class="max-w-[54ch] foundry-copy">
+                <p>
+                    DOMAIN-SPECIFIC SEMANTIC SEARCH ENGINE AND AUTOMATED COMPLIANCE CHECKER HELPING CIVIL ENGINEERS, CONTRACTORS, AND MSMES QUERY INDIAN BIS/IS CONSTRUCTION STANDARDS IN ENGLISH AND HINDI.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-[0.04em] foundry-nowrap shrink-0">
+                <span class="border border-[#3a3a3a] rounded-[2.8px] px-2.5 py-1 text-[#efefef]">MULTILINGUAL SEARCH</span>
+                <span class="border border-[#3a3a3a] rounded-[2.8px] px-2.5 py-1 text-[#efefef]">TENDER SPECS</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SPECIMEN 02: TEMP -->
+<section class="w-full pt-8" data-specimen-card>
+    <div class="px-5 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.04em] foundry-nowrap">
+        <div class="flex items-center gap-3">
+            <span class="text-[#efefef]">02 / TEMP</span>
+            <span class="text-[#747474] hidden sm:inline">EPHEMERAL</span>
+        </div>
+        <div class="flex items-center gap-4 text-[#747474]">
+            <span>NEXT.JS / TYPESCRIPT / SUPABASE</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank" rel="noopener noreferrer" class="foundry-btn-accent py-1.5 px-3">SOURCE ↗</a>
+            <a href="/stuff" class="foundry-btn-ghost py-1.5 px-3">EXPLORE</a>
+        </div>
+    </div>
+
+    <div class="px-5 lg:px-8 py-10 lg:py-14">
+        <div class="specimen-display foundry-nowrap">
+            <div class="foundry-specimen text-[clamp(3.75rem,12vw,10.5rem)] leading-[0.9] text-[#efefef]">
+                <span class="basement-outlined">TEMP</span><span class="text-[#ff4d00]">.</span>
+            </div>
+        </div>
+
+        <div class="mt-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div class="max-w-[54ch] foundry-copy">
+                <p>
+                    ACCOUNT-FREE ONLINE CLIPBOARD FOR TEMPORARY TEXT AND FILE SHARING WITH 8-CHARACTER ACCESS CODES, SERVER-ENFORCED UTC EXPIRY, AND AUTOMATIC STORAGE CLEANUP.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-[0.04em] foundry-nowrap shrink-0">
+                <span class="border border-[#3a3a3a] rounded-[2.8px] px-2.5 py-1 text-[#efefef]">DRIZZLE ORM</span>
+                <span class="border border-[#3a3a3a] rounded-[2.8px] px-2.5 py-1 text-[#efefef]">ZERO TRACKING</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SPECIMEN 03: KRITI -->
+<section class="w-full pt-8" data-specimen-card>
+    <div class="px-5 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.04em] foundry-nowrap">
+        <div class="flex items-center gap-3">
+            <span class="text-[#efefef]">03 / KRITI</span>
+            <span class="text-[#747474] hidden sm:inline">AUDIO PLAYER</span>
+        </div>
+        <div class="flex items-center gap-4 text-[#747474]">
+            <span>ANDROID / KOTLIN / EXOPLAYER</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="https://github.com/madhusatyakumarkatta/kriti" target="_blank" rel="noopener noreferrer" class="foundry-btn-accent py-1.5 px-3">SOURCE ↗</a>
+            <a href="/stuff" class="foundry-btn-ghost py-1.5 px-3">EXPLORE</a>
+        </div>
+    </div>
+
+    <div class="px-5 lg:px-8 py-10 lg:py-14">
+        <div class="specimen-display foundry-nowrap">
+            <div class="foundry-specimen text-[clamp(3.75rem,12vw,10.5rem)] leading-[0.9] text-[#efefef]">
+                KRITI<span class="text-[#ff4d00]">.</span>
+            </div>
+        </div>
+
+        <div class="mt-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div class="max-w-[54ch] foundry-copy">
+                <p>
+                    MINIMALIST, OPEN-SOURCE ANDROID MUSIC PLAYER ENGINEERED IN KOTLIN TO ELIMINATE LATENCY AND TELEMETRY BLOAT WITH LOW-POWER BACKGROUND PLAYBACK.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-[0.04em] foundry-nowrap shrink-0">
+                <span class="border border-[#3a3a3a] rounded-[2.8px] px-2.5 py-1 text-[#efefef]">LOW LATENCY</span>
+                <span class="border border-[#3a3a3a] rounded-[2.8px] px-2.5 py-1 text-[#efefef]">OPEN SOURCE</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FLEXIBLE VISIONBOARD -->
+<section id="visionboard-section" data-editable="false" class="w-full px-5 lg:px-8 py-12 lg:py-16">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 foundry-nowrap">
+        <div>
+            <div class="font-mono text-xs uppercase tracking-[0.04em] text-[#747474]" id="vb-status">
+                05 PINS · 04 THREADS // CURATED ARCHIVE
+            </div>
+            <h2 class="basement-heading text-[28px] md:text-[32px] leading-none text-[#efefef] mt-1">
+                VISIONBOARD<span class="text-[#ff4d00]">.</span>
+            </h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.04em]">
+            <button id="vb-add-note" type="button"
+                class="border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
+                + NOTE
+            </button>
+            <div id="vb-edit-tools" class="hidden flex-wrap items-center gap-1.5">
+                <button id="vb-add-goal" type="button"
+                    class="border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
+                    + GOAL
+                </button>
+                <button id="vb-add-quote" type="button"
+                    class="border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
+                    + QUOTE
+                </button>
+                <button id="vb-add-image" type="button"
+                    class="border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
+                    + IMAGE
+                </button>
+                <button id="vb-link-toggle" type="button"
+                    class="vb-toolbar-btn border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#ff4d00] transition cursor-pointer">
+                    + THREAD
+                </button>
+                <input id="vb-image-input" type="file" accept="image/*" class="hidden" aria-label="Pin image to visionboard" />
+                <button id="vb-layout-toggle" type="button"
+                    class="hidden lg:inline-flex border border-[#efefef] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
+                    [ MODE: FREE ]
+                </button>
+                <button id="vb-reset" type="button"
+                    class="border border-[#262626] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#747474] transition cursor-pointer">
+                    RESET
+                </button>
+                <button id="vb-lock" type="button"
+                    class="border border-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#ff4d00] hover:bg-[#ff4d00] hover:text-[#080808] transition cursor-pointer">
+                    LOCK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <form id="vb-note-composer" class="hidden mt-4 border border-[#2a2a2a] bg-[#0e0e0e] rounded-[2.8px] p-3.5 max-w-md foundry-nowrap">
+        <div class="flex items-center justify-between gap-2 mb-2 font-mono text-[11px] uppercase tracking-[0.04em] text-[#747474]">
+            <span>ADD NOTE // DRAFT PIN</span>
+            <button id="vb-composer-close" type="button" aria-label="Close note composer"
+                class="text-[#747474] hover:text-[#ff4d00] cursor-pointer px-1">×</button>
+        </div>
+        <div class="flex items-center gap-2">
+            <input id="vb-note-draft" type="text" autocomplete="off" spellcheck="false"
+                placeholder="WRITE A NOTE..."
+                class="flex-1 min-w-0 bg-[#080808] border border-[#262626] focus:border-[#ff4d00] rounded-[2.8px] px-3 py-1.5 font-mono text-xs text-[#efefef] placeholder:text-[#5c5c5c] outline-none" />
+            <button type="submit"
+                class="border border-[#ff4d00] rounded-[2.8px] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.04em] text-[#ff4d00] hover:bg-[#ff4d00] hover:text-[#080808] transition cursor-pointer shrink-0">
+                ADD
+            </button>
+        </div>
+        <div id="vb-composer-msg" class="hidden mt-2 font-mono text-[11px] uppercase tracking-[0.04em] text-[#747474]"></div>
+    </form>
+
+    <div id="vb-stage" class="vb-stage mt-6" data-layout="free" aria-label="Visionboard canvas"></div>
+
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.04em] text-[#747474] foundry-nowrap">
+        <span id="vb-hint">PINS &amp; THREADS // CURATED SPECIMEN BOARD</span>
+        <span id="vb-storage-label">READ-ONLY ARCHIVE</span>
+    </div>
+    <script id="vb-initial-data" type="application/json">{{ vb_data | tojson }}</script>
+</section>
+
+<!-- BASEMENT DATA COLUMNS (3-Column Monolithic Bordered Grid) -->
+<section class="w-full px-5 lg:px-8 pb-6">
+    <div class="border border-[#262626] bg-[#080808] grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#262626]">
+        <!-- COLUMN 1: GITHUB CHANGELOG / TIMELINE -->
+        <div class="p-6 lg:p-8 flex flex-col gap-6">
+            <div class="foundry-nowrap flex items-end justify-between gap-2">
+                <div>
+                    <div class="font-mono text-xs uppercase tracking-[0.04em] text-[#747474]">GITHUB // @MADHUSATYAKUMARKATTA</div>
+                    <h3 class="basement-heading text-2xl lg:text-3xl mt-1">Timeline</h3>
+                </div>
+                <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer"
+                    class="font-mono text-[11px] uppercase tracking-[0.04em] text-[#ff4d00] hover:underline">
+                    PROFILE ↗
+                </a>
+            </div>
+
+            <div class="space-y-7 pt-2">
+                <div class="flex gap-5">
+                    <div class="shrink-0 w-20 foundry-nowrap">
+                        <div class="basement-heading text-base text-[#efefef] whitespace-nowrap">DEC '26</div>
+                        <div class="text-lg text-[#ff4d00] mt-1">↳</div>
+                    </div>
+                    <div class="pt-7">
+                        <p class="foundry-copy !text-[12px]">
+                            SHIPPED UPDATES TO <a href="https://github.com/madhusatyakumarkatta/niriksh" target="_blank" rel="noopener noreferrer" class="text-[#efefef] underline decoration-[#ff4d00] underline-offset-4 hover:text-[#ff4d00]">NIRIKSH</a> (FORK OF <code>BYTEMINDS</code>, PUSHED DEC 20) &amp; <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank" rel="noopener noreferrer" class="text-[#efefef] underline decoration-[#ff4d00] underline-offset-4 hover:text-[#ff4d00]">TEMP</a> (PUSHED DEC 26).
+                        </p>
+                        <div class="mt-2 font-mono text-xs uppercase tracking-[0.04em] text-[#747474] foundry-nowrap">2026 · TYPESCRIPT</div>
+                    </div>
+                </div>
+
+                <div class="flex gap-5">
+                    <div class="shrink-0 w-20 foundry-nowrap">
+                        <div class="basement-heading text-base text-[#efefef] whitespace-nowrap">OCT '26</div>
+                        <div class="text-lg text-[#efefef] mt-1">↳</div>
+                    </div>
+                    <div class="pt-7">
+                        <p class="foundry-copy !text-[12px]">
+                            CREATED <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank" rel="noopener noreferrer" class="text-[#efefef] underline decoration-[#efefef]/60 underline-offset-4 hover:text-[#ff4d00]">TEMP</a> (BY DOING) ON OCT 22 AND PROFILE REPO <a href="https://github.com/madhusatyakumarkatta/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="text-[#efefef] underline decoration-[#efefef]/60 underline-offset-4 hover:text-[#ff4d00]">MADHUSATYAKUMARKATTA</a> ON OCT 1.
+                        </p>
+                        <div class="mt-2 font-mono text-xs uppercase tracking-[0.04em] text-[#747474] foundry-nowrap">2026-10 · TYPESCRIPT</div>
+                    </div>
+                </div>
+
+                <div class="flex gap-5">
+                    <div class="shrink-0 w-20 foundry-nowrap">
+                        <div class="basement-heading text-base text-[#efefef] whitespace-nowrap">SEP '26</div>
+                        <div class="text-lg text-[#efefef] mt-1">↳</div>
+                    </div>
+                    <div class="pt-7">
+                        <p class="foundry-copy !text-[12px]">
+                            CREATED <a href="https://github.com/madhusatyakumarkatta/kriti" target="_blank" rel="noopener noreferrer" class="text-[#efefef] underline decoration-[#efefef]/60 underline-offset-4 hover:text-[#ff4d00]">KRITI</a> ON SEP 16 (PUSHED DEC 3) AFTER JOINING GITHUB ON JAN 14, 2026.
+                        </p>
+                        <div class="mt-2 font-mono text-xs uppercase tracking-[0.04em] text-[#747474] foundry-nowrap">2026-09 · KOTLIN</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMN 2: STATS / CAPABILITIES (Basement 16-point Star ratings) -->
+        <div class="p-6 lg:p-8 flex flex-col gap-6 foundry-nowrap">
+            <div>
+                <div class="font-mono text-xs uppercase tracking-[0.04em] text-[#747474]">STATS</div>
+                <h3 class="basement-heading text-2xl lg:text-3xl mt-1">Stack focus</h3>
+            </div>
+
+            <div class="divide-y divide-[#878787]/60 pt-2">
+                {% set star_svg %}
+                <svg width="24" height="24" viewBox="0 0 61 61" fill="none" aria-hidden="true">
+                    <path d="M30.5 0L32.9222 19.1046L42.9055 2.63686L37.3477 21.075L53.1659 10.0915L40.5892 24.675L59.5072 21.075L42.0861 29.2822L60.8329 33.6881L41.5798 34.1L56.9138 45.75L39.1576 38.2953L48.4275 55.175L35.2385 41.1428L36.8413 60.3335L30.5 42.15L24.1587 60.3335L25.7615 41.1428L12.5725 55.175L21.8424 38.2953L4.08623 45.75L19.4202 34.1L0.167082 33.6881L18.9139 29.2822L1.49278 21.075L20.4108 24.675L7.83408 10.0915L23.6523 21.075L18.0945 2.63686L28.0778 19.1046L30.5 0Z" fill="currentColor" />
+                </svg>
+                {% endset %}
+
+                {% set metrics = [
+                    ('Backend & APIs', 5),
+                    ('Full-Stack Web', 5),
+                    ('Applied & Edge AI', 4),
+                    ('Computer Vision', 4)
+                ] %}
+                {% for label, score in metrics %}
+                <div class="py-5 first:pt-2 last:pb-2">
+                    <div class="flex items-center justify-between">
+                        <span class="basement-heading text-base lg:text-lg tracking-tight">{{ label }}</span>
+                        <span class="font-mono text-xs text-[#747474]">{{ score }}/5</span>
+                    </div>
+                    <div class="mt-3 flex items-center gap-2.5">
+                        <span class="text-lg text-[#ff4d00] mr-1">↳</span>
+                        {% for i in range(5) %}
+                            <span class="{% if i < score %}text-[#efefef]{% else %}text-[#efefef] opacity-30{% endif %}">
+                                {{ star_svg | safe }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- COLUMN 3: PUBLIC REPOSITORIES 01-03 -->
+        <div class="p-6 lg:p-8 flex flex-col justify-between gap-6">
+            <div class="foundry-nowrap">
+                <div class="font-mono text-xs uppercase tracking-[0.04em] text-[#747474]">#PUBLIC // 01–03</div>
+                <h3 class="basement-heading text-2xl lg:text-3xl mt-1">Repositories</h3>
+            </div>
+
+            <div class="divide-y divide-[#3a3a3a] grow">
+                <div class="py-4 first:pt-1">
+                    <div class="flex items-center justify-between gap-2 foundry-nowrap">
+                        <a href="https://github.com/madhusatyakumarkatta/kriti" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-lg">
+                            <span>01 · KRITI</span>
+                            <svg width="11" height="11" viewBox="0 0 19 19" fill="none" aria-hidden="true"><path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" /></svg>
+                        </a>
+                        <span class="font-mono text-[11px] text-[#747474]">KOTLIN</span>
+                    </div>
+                    <p class="mt-2 foundry-copy !text-[12px]">↳ LOW-LATENCY OPEN-SOURCE ANDROID MUSIC PLAYER.</p>
+                </div>
+
+                <div class="py-4">
+                    <div class="flex items-center justify-between gap-2 foundry-nowrap">
+                        <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-lg">
+                            <span>02 · TEMP</span>
+                            <svg width="11" height="11" viewBox="0 0 19 19" fill="none" aria-hidden="true"><path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" /></svg>
+                        </a>
+                        <span class="font-mono text-[11px] text-[#747474]">TYPESCRIPT</span>
+                    </div>
+                    <p class="mt-2 foundry-copy !text-[12px]">↳ ACCOUNT-FREE EPHEMERAL CLIPBOARD &amp; FILE SHARING.</p>
+                </div>
+
+                <div class="py-4 last:pb-1">
+                    <div class="flex items-center justify-between gap-2 foundry-nowrap">
+                        <a href="https://github.com/madhusatyakumarkatta/niriksh" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-lg">
+                            <span>03 · NIRIKSH</span>
+                            <svg width="11" height="11" viewBox="0 0 19 19" fill="none" aria-hidden="true"><path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" /></svg>
+                        </a>
+                        <span class="font-mono text-[11px] text-[#747474]">TYPESCRIPT</span>
+                    </div>
+                    <p class="mt-2 foundry-copy !text-[12px]">↳ MULTILINGUAL BIS/IS CONSTRUCTION STANDARDS SEARCH.</p>
+                </div>
+            </div>
+
+            <div class="pt-3 foundry-nowrap">
+                <a href="/stuff" class="foundry-btn-accent w-full">ALL 03 PROJECTS →</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- WIDE 8x8 BAYER SCULPTURE BAND -->
+<section id="foundry-banner-section" class="w-full px-5 lg:px-8 py-6 lg:py-8">
+    <div id="foundry-banner-stage"
+        class="relative w-full h-[240px] sm:h-[310px] lg:h-[360px] bg-[#080808] overflow-hidden cursor-grab active:cursor-grabbing select-none">
+        <canvas id="foundry-banner-canvas" class="block w-full h-full"></canvas>
+    </div>
+</section>
 {% endblock content %}

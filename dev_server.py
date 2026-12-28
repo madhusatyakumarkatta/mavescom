@@ -2,12 +2,16 @@ import os
 import re
 import json
 import yaml
+import hmac
+import hashlib
 from pathlib import Path
 from typing import List, Dict, Any, Tuple
 from urllib.parse import quote, unquote, urlsplit
 import jinja2
 from markdown_it import MarkdownIt
 from starlette.applications import Starlette
+from starlette.middleware import Middleware
+from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import HTMLResponse, RedirectResponse, JSONResponse, Response, FileResponse
 from starlette.routing import Route, Mount
 from starlette.staticfiles import StaticFiles
@@ -17,8 +21,253 @@ BASE_DIR = Path(__file__).resolve().parent
 CONTENT_DIR = BASE_DIR / "content"
 STATIC_DIR = BASE_DIR / "static"
 TEMPLATES_DIR = BASE_DIR / "templates"
+VISIONBOARD_FILE = BASE_DIR / "visionboard.json"
 
-md_parser = MarkdownIt("commonmark", {"html": True})
+DEFAULT_VISIONBOARD: Dict[str, Any] = {
+    "layout": "free",
+    "nextId": 6,
+    "cards": [
+        {
+            "id": 1,
+            "kind": "quote",
+            "label": "01 // NORTH STAR",
+            "tone": "bone",
+            "span": 6,
+            "x": 24,
+            "y": 28,
+            "w": 460,
+            "h": 220,
+            "z": 2,
+            "title": "SHIP SYSTEMS THAT OUTLIVE THE HYPE.",
+            "body": "SUB-100MS LATENCY · CLEAN ARCHITECTURE · ZERO BLOAT",
+        },
+        {
+            "id": 2,
+            "kind": "goals",
+            "label": "02 // 2026 TARGETS",
+            "tone": "ember",
+            "span": 6,
+            "x": 520,
+            "y": 28,
+            "w": 430,
+            "h": 250,
+            "z": 3,
+            "title": "EXECUTION QUEUE",
+            "tasks": [
+                {"text": "SHIP EDGE-AI FALL DETECTION PIPELINE", "done": False},
+                {"text": "SCALE NIRIKSH & TEMP IN PRODUCTION", "done": False},
+                {"text": "REBUILD MAVESCOM IN FOUNDRY DARK", "done": True},
+            ],
+        },
+        {
+            "id": 3,
+            "kind": "note",
+            "label": "03 // PRINCIPLE",
+            "tone": "dark",
+            "span": 4,
+            "x": 24,
+            "y": 282,
+            "w": 315,
+            "h": 190,
+            "z": 1,
+            "title": "FIRST PRINCIPLES",
+            "body": "SOLVE REAL BOTTLENECKS. KEEP INTERFACES SHARP, CODE MODULAR, AND EVERY BENCHMARK MEASURABLE.",
+        },
+        {
+            "id": 4,
+            "kind": "note",
+            "label": "04 // RESEARCH LANE",
+            "tone": "dark",
+            "span": 4,
+            "x": 368,
+            "y": 308,
+            "w": 310,
+            "h": 185,
+            "z": 4,
+            "title": "APPLIED VISION + BACKENDS",
+            "body": "BRIDGING DISTRIBUTED APIS WITH REAL-TIME COMPUTER VISION & MULTILINGUAL RETRIEVAL.",
+        },
+        {
+            "id": 5,
+            "kind": "quote",
+            "label": "05 // MANTRA",
+            "tone": "dark",
+            "span": 4,
+            "x": 702,
+            "y": 308,
+            "w": 252,
+            "h": 185,
+            "z": 5,
+            "title": "BUILD DAILY.",
+            "body": "AMRITA CSE // 2025–2029",
+        },
+    ],
+    "threads": [
+        {"id": "t1", "from": 1, "to": 2, "color": "ember"},
+        {"id": "t2", "from": 1, "to": 3, "color": "ember"},
+        {"id": "t3", "from": 2, "to": 4, "color": "ember"},
+        {"id": "t4", "from": 4, "to": 5, "color": "bone"},
+    ],
+}
+
+def load_visionboard_data() -> Dict[str, Any]:
+    if VISIONBOARD_FILE.is_file():
+        try:
+            data = json.loads(VISIONBOARD_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and isinstance(data.get("cards"), list) and data["cards"]:
+                if not isinstance(data.get("threads"), list):
+                    data["threads"] = []
+                return data
+        except Exception:
+            pass
+    return json.loads(json.dumps(DEFAULT_VISIONBOARD))
+
+def is_local_owner(request) -> bool:
+    client_host = request.client.host if request.client else ""
+    req_host = (request.headers.get("host") or "").split(":")[0].lower()
+    is_loopback = client_host in ("127.0.0.1", "::1", "localhost")
+    is_local_hdr = req_host in ("127.0.0.1", "localhost", "[::1]")
+    return is_loopback and is_local_hdr and ("x-forwarded-for" not in request.headers)
+
+VISIONBOARD_PASS_SHA256 = os.environ.get(
+    "VISIONBOARD_PASS_SHA256",
+    "8e704a78f4e44e67746d847e1ed73dcf64c6cdb73567552fea927ac74f75afad",
+)
+MAX_VISIONBOARD_BYTES = 512 * 1024
+_RASTER_DATA_URI_RE = re.compile(r"^data:image/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$")
+_LOCAL_ASSET_RE = re.compile(r"^/static/[A-Za-z0-9._/\-]+$")
+
+def verify_unlock_header(request) -> bool:
+    raw = (request.headers.get("x-vb-unlock") or "").strip().lower()
+    if not raw or len(raw) > 128:
+        return False
+    digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    return hmac.compare_digest(digest, VISIONBOARD_PASS_SHA256)
+
+def is_local_same_origin(request) -> bool:
+    for hdr in ("origin", "referer"):
+        val = (request.headers.get(hdr) or "").strip()
+        if not val:
+            continue
+        parsed = urlsplit(val)
+        host = (parsed.hostname or "").lower()
+        if parsed.scheme not in ("http", "https") or host not in ("127.0.0.1", "localhost", "::1"):
+            return False
+    return True
+
+def _safe_img_src(src: Any) -> str:
+    if not isinstance(src, str):
+        return ""
+    s = src.strip()
+    if len(s) > 400_000:
+        return ""
+    if _RASTER_DATA_URI_RE.match(s):
+        return s
+    if _LOCAL_ASSET_RE.match(s) and ".." not in s:
+        return s
+    return ""
+
+def sanitize_visionboard_payload(payload: Any) -> Dict[str, Any] | None:
+    if not isinstance(payload, dict) or not isinstance(payload.get("cards"), list):
+        return None
+    layout = payload.get("layout", "free")
+    if layout not in ("free", "grid"):
+        layout = "free"
+    try:
+        next_id = max(1, min(100_000, int(payload.get("nextId", 1))))
+    except (TypeError, ValueError):
+        next_id = 1
+
+    clean_cards: List[Dict[str, Any]] = []
+    valid_ids = set()
+    for raw in payload["cards"][:60]:
+        if not isinstance(raw, dict):
+            continue
+        try:
+            cid = max(1, min(100_000, int(raw.get("id", 0))))
+        except (TypeError, ValueError):
+            continue
+        kind = raw.get("kind", "note")
+        if kind not in ("note", "goals", "quote", "image"):
+            kind = "note"
+        tone = raw.get("tone", "dark")
+        if tone not in ("dark", "ember", "bone"):
+            tone = "dark"
+        try:
+            span = int(raw.get("span", 4))
+        except (TypeError, ValueError):
+            span = 4
+        if span not in (4, 6, 8, 12):
+            span = 4
+
+        def _num(key: str, default: int, lo: int, hi: int) -> int:
+            try:
+                return max(lo, min(hi, int(round(float(raw.get(key, default))))))
+            except (TypeError, ValueError):
+                return default
+
+        card: Dict[str, Any] = {
+            "id": cid,
+            "kind": kind,
+            "label": str(raw.get("label") or "PIN")[:80],
+            "tone": tone,
+            "span": span,
+            "x": _num("x", 24, 0, 2400),
+            "y": _num("y", 28, 0, 4000),
+            "w": _num("w", 320, 180, 1400),
+            "h": _num("h", 190, 100, 1200),
+            "z": _num("z", 1, 1, 10000),
+        }
+        if "title" in raw and raw["title"] is not None:
+            card["title"] = str(raw["title"])[:240]
+        if "body" in raw and raw["body"] is not None:
+            card["body"] = str(raw["body"])[:600]
+        if kind == "goals":
+            raw_tasks = raw.get("tasks") if isinstance(raw.get("tasks"), list) else []
+            card["tasks"] = [
+                {
+                    "text": str(t.get("text") or "NEW TARGET")[:200],
+                    "done": bool(t.get("done", False)),
+                }
+                for t in raw_tasks[:30]
+                if isinstance(t, dict)
+            ]
+        elif kind == "image":
+            card["src"] = _safe_img_src(raw.get("src", ""))
+
+        clean_cards.append(card)
+        valid_ids.add(cid)
+
+    clean_threads: List[Dict[str, Any]] = []
+    raw_threads = payload.get("threads") if isinstance(payload.get("threads"), list) else []
+    for raw_t in raw_threads[:120]:
+        if not isinstance(raw_t, dict):
+            continue
+        try:
+            src_id = int(raw_t.get("from", 0))
+            dst_id = int(raw_t.get("to", 0))
+        except (TypeError, ValueError):
+            continue
+        if src_id == dst_id or src_id not in valid_ids or dst_id not in valid_ids:
+            continue
+        color = raw_t.get("color", "ember")
+        if color not in ("ember", "bone"):
+            color = "ember"
+        clean_threads.append({
+            "id": str(raw_t.get("id") or f"t_{src_id}_{dst_id}")[:64],
+            "from": src_id,
+            "to": dst_id,
+            "color": color,
+        })
+
+    return {
+        "layout": layout,
+        "nextId": next_id,
+        "cards": clean_cards,
+        "threads": clean_threads,
+    }
+
+md_parser = MarkdownIt("commonmark", {"html": False})
 
 class TeraEnv(jinja2.Environment):
     def preprocess(self, source, name, filename=None):
@@ -38,35 +287,25 @@ jinja_env.filters["json_encode"] = json.dumps
 
 PROJECTS_DATA = [
     {
-        "type": "Ventures & Flagship",
-        "array": [
-            {
-                "name": "Niriksh",
-                "desc": "A domain-specific semantic search engine helping civil engineers, contractors, and MSMEs query Indian BIS/IS standards with automated compliance checks and tender specification generation.",
-                "tech": ["next.js", "python", "search algorithms"],
-                "link": "https://github.com/mannank77/BYTEMINDS"
-            }
-        ]
-    },
-    {
-        "type": "AI, Systems & Mobile",
+        "type": "Public Repositories",
         "array": [
             {
                 "name": "Kriti",
-                "desc": "Minimalist, open-source Android music player engineered to eliminate latency and telemetry bloat with custom audio decoding and low-power background playback.",
-                "tech": ["android", "kotlin", "java", "exoplayer"],
+                "desc": "Minimalist, open-source Android music player engineered in Kotlin to eliminate latency and telemetry bloat with custom audio decoding.",
+                "tech": ["android", "kotlin", "exoplayer"],
                 "link": "https://github.com/madhusatyakumarkatta/kriti"
-            }
-        ]
-    },
-    {
-        "type": "Web & Ephemeral Tools",
-        "array": [
+            },
             {
                 "name": "temp",
                 "desc": "Account-free online clipboard for temporary text and file sharing with 8-character access codes, server-enforced UTC expiry, and automatic storage cleanup.",
-                "tech": ["next.js", "typescript", "drizzle orm", "supabase"],
+                "tech": ["typescript", "next.js", "supabase"],
                 "link": "https://github.com/madhusatyakumarkatta/temp"
+            },
+            {
+                "name": "Niriksh",
+                "desc": "Domain-specific semantic search engine helping civil engineers, contractors, and MSMEs query Indian BIS/IS standards with automated compliance checks.",
+                "tech": ["typescript", "next.js", "python"],
+                "link": "https://github.com/madhusatyakumarkatta/niriksh"
             }
         ]
     }
@@ -118,18 +357,27 @@ def build_file_tree(base_path: Path, rel_path: Path = Path(""), depth: int = 0) 
                     "children": []
                 })
 
+    if depth == 0:
+        project_total = sum(len(cat.get("array", [])) for cat in PROJECTS_DATA)
+        nodes.append({
+            "name": "projects",
+            "path": "stuff",
+            "href": "/stuff",
+            "count": project_total,
+            "is_dir": False,
+            "depth": 0,
+            "children": []
+        })
+
     SECTION_ORDER = {
-        "academia": 1,
-        "acardemia": 1,
-        "life ig": 2,
-        "research": 10,
-        "tech ig": 11,
-        "blog": 20,
-        "journal": 22,
+        "research": 1,
+        "projects": 2,
+        "academia": 3,
+        "journal": 4,
     }
     nodes.sort(key=lambda x: (
-        not x["is_dir"],
         SECTION_ORDER.get(x["name"].lower(), 99),
+        not x["is_dir"],
         x["name"].lower()
     ))
     return nodes
@@ -301,8 +549,37 @@ def run_search(query: str, docs: List[Dict[str, str]]) -> List[Dict[str, Any]]:
 async def index(request):
     tree = build_file_tree(CONTENT_DIR)
     template = jinja_env.get_template("index.html")
-    html = template.render(file_tree=tree, path="/")
+    html = template.render(
+        file_tree=tree,
+        path="/",
+        vb_data=load_visionboard_data(),
+    )
     return HTMLResponse(html)
+
+async def get_visionboard(request):
+    return JSONResponse(load_visionboard_data())
+
+async def save_visionboard(request):
+    if not is_local_owner(request) or not is_local_same_origin(request) or not verify_unlock_header(request):
+        return JSONResponse({"error": "Locked: secret unlock required."}, status_code=403)
+    try:
+        cl = int(request.headers.get("content-length") or 0)
+        if cl > MAX_VISIONBOARD_BYTES:
+            return JSONResponse({"error": "Payload too large."}, status_code=413)
+    except ValueError:
+        return JSONResponse({"error": "Invalid Content-Length."}, status_code=400)
+    raw_body = await request.body()
+    if len(raw_body) > MAX_VISIONBOARD_BYTES:
+        return JSONResponse({"error": "Payload too large."}, status_code=413)
+    try:
+        payload = json.loads(raw_body.decode("utf-8"))
+    except Exception:
+        return JSONResponse({"error": "Invalid JSON body."}, status_code=400)
+    sanitized = sanitize_visionboard_payload(payload)
+    if not sanitized or not sanitized["cards"]:
+        return JSONResponse({"error": "Invalid visionboard payload."}, status_code=400)
+    VISIONBOARD_FILE.write_text(json.dumps(sanitized, indent=2), encoding="utf-8")
+    return JSONResponse({"status": "saved"})
 
 async def projects(request):
     tree = build_file_tree(CONTENT_DIR)
@@ -330,12 +607,14 @@ async def search_page(request):
 
 async def view_markdown(request):
     rel_path = request.path_params["path"]
+    if "\x00" in rel_path or ".." in rel_path or "\\" in rel_path:
+        template = jinja_env.get_template("404.html")
+        tree = build_file_tree(CONTENT_DIR)
+        return HTMLResponse(template.render(file_tree=tree, path=request.url.path), status_code=404)
     candidates = [
         CONTENT_DIR / f"{rel_path}.md",
         CONTENT_DIR / rel_path / "index.md",
         CONTENT_DIR / rel_path,
-        CONTENT_DIR / "academia" / f"{rel_path}.md",
-        CONTENT_DIR / "life ig" / f"{rel_path}.md",
         CONTENT_DIR / f"{rel_path.replace('-', ' ')}.md",
         CONTENT_DIR / rel_path.replace('-', ' ') / "index.md",
         CONTENT_DIR / f"{rel_path.replace(' ', '-')}.md",
@@ -389,18 +668,49 @@ async def search_index(request):
 async def health_check(request):
     return JSONResponse({"status": "ok", "author": "Madhu Satyakumar"})
 
+class NoCacheStaticFiles(StaticFiles):
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-store, must-revalidate"
+        return response
+
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()")
+        response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; "
+            "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net data:; "
+            "img-src 'self' data:; "
+            "connect-src 'self'; "
+            "object-src 'none'; "
+            "base-uri 'self'; "
+            "form-action 'self'; "
+            "frame-ancestors 'none'",
+        )
+        return response
+
 routes = [
     Route("/", endpoint=index),
+    Route("/api/visionboard", endpoint=get_visionboard, methods=["GET"]),
+    Route("/api/visionboard", endpoint=save_visionboard, methods=["POST"]),
     Route("/stuff", endpoint=projects),
     Route("/resume", endpoint=resume),
     Route("/search", endpoint=search_page),
     Route("/search-index.json", endpoint=search_index),
     Route("/health", endpoint=health_check),
-    Mount("/static", app=StaticFiles(directory=str(STATIC_DIR)), name="static"),
+    Mount("/static", app=NoCacheStaticFiles(directory=str(STATIC_DIR)), name="static"),
     Route("/{path:path}", endpoint=view_markdown)
 ]
 
-app = Starlette(routes=routes)
+app = Starlette(routes=routes, middleware=[Middleware(SecurityHeadersMiddleware)])
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8080))

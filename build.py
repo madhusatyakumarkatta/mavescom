@@ -11,7 +11,8 @@ from dev_server import (
     build_search_index,
     PROJECTS_DATA,
     extract_frontmatter,
-    parse_markdown
+    parse_markdown,
+    load_visionboard_data,
 )
 
 def build():
@@ -31,9 +32,16 @@ def build():
     # 2. Build file tree
     tree = build_file_tree(CONTENT_DIR)
 
-    # 3. Render / (Home)
+    # 3. Render / (Home — read-only by default with baked visionboard snapshot)
     index_tpl = jinja_env.get_template("index.html")
-    (dist / "index.html").write_text(index_tpl.render(file_tree=tree, path="/"), encoding="utf-8")
+    (dist / "index.html").write_text(
+        index_tpl.render(
+            file_tree=tree,
+            path="/",
+            vb_data=load_visionboard_data(),
+        ),
+        encoding="utf-8",
+    )
 
     # 4. Render /stuff (Projects)
     stuff_dir = dist / "stuff"

@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% block title %}{{ title }}{% endblock title %}
+{% block header_path %}ARTICLE // {{ title }}{% endblock header_path %}
 {% block head %}
     {{ super() }}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 {% endblock head %}
 {% block meta %}
     <meta property="og:title" content="{{title}} | Madhu Satyakumar" />
@@ -16,30 +17,39 @@
     <meta name="twitter:image" content="/og/content/{{file_path}}.png">
 {% endblock meta %}
 {% block content %}
-    <h1 class="text-2xl md:text-[32px] font-bold tracking-tight leading-tight mb-2 text-neutral-900 dark:text-neutral-50">{{title}}</h1>
-    {% if date or author %}
-    <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-neutral-500 dark:text-neutral-400 mb-6 pb-4 border-b border-neutral-300/70 dark:border-neutral-800">
-        {% if date %}<span>{{ date }}</span>{% endif %}
-        {% if date and author %}<span>·</span>{% endif %}
-        {% if author %}<span>By {{ author }}</span>{% endif %}
+    <div class="border-b border-[#222222] px-5 lg:px-8 py-8 lg:py-10">
+        <div class="flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.04em] text-[#747474] mb-4 foundry-nowrap">
+            <span>DOCUMENT // {{ file_path }}</span>
+            <div class="flex items-center gap-3">
+                {% if date %}<span>{{ date }}</span>{% endif %}
+                {% if date and author %}<span>·</span>{% endif %}
+                {% if author %}<span>{{ author }}</span>{% endif %}
+            </div>
+        </div>
+        <h1 class="foundry-specimen-alt text-[clamp(1.65rem,3.4vw,2.75rem)] leading-[1.08] tracking-[0.01em] text-[#efefef]">
+            {{ title }}
+        </h1>
     </div>
-    {% endif %}
-    <article>
+
+    <article class="px-5 lg:px-8 py-8 lg:py-10 max-w-[74ch]">
         {% if draft %}
-            <div class="draft-notice p-4 mb-5 border-amber-500 border-[1px] bg-amber-300/30 dark:bg-amber-900/30 text-sm">⚠️ This is a draft post. Read at your own risk!</div>
+            <div class="draft-notice p-4 mb-6 border border-[#ff4d00] rounded-[2.8px] bg-[#1a1412] font-mono text-xs uppercase tracking-[0.04em] text-[#efefef]">
+                WARNING // DRAFT ENTRY — SUBJECT TO REVISION
+            </div>
         {% endif %}
         <div class="markdown-content">
-        {{ content | safe }}
+            {{ content | safe }}
         </div>
     </article>
+
     {% if headings %}
     <div class="timeline-container">
         <div class="timeline-items flex flex-col items-end">
             {% for heading in headings %}
                 <div class="timeline-item" data-section="{{ heading.slug }}">
                     <a href="#{{ heading.slug }}" class="timeline-link">
-                        <div class="timeline-dot dark:bg-neutral-600 bg-neutral-400"></div>
-                        <span class="timeline-text text-sm">{{ heading.title }}</span>
+                        <div class="timeline-dot bg-[#3a3a3a]"></div>
+                        <span class="timeline-text font-mono text-xs uppercase tracking-[0.04em] bg-[#080808] border border-[#2a2a2a] text-[#efefef] rounded-[2.8px]">{{ heading.title }}</span>
                     </a>
                 </div>
             {% endfor %}
@@ -50,14 +60,15 @@
     <style>
         .timeline-container {
             position: fixed;
-            top: 40px;
+            top: 112px;
             right: 20px;
-            height: 80vh;
+            height: 68vh;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            align-items: flex-end; 
-            width: 50px; 
+            align-items: flex-end;
+            width: 48px;
+            z-index: 30;
         }
 
         .timeline-item {
@@ -65,39 +76,34 @@
         }
 
         .timeline-dot {
-            width: 30px;
+            width: 24px;
             height: 2px;
-            border-radius: 1px;
             transition: width 0.2s, background-color 0.2s;
         }
 
         .timeline-item:hover .timeline-dot {
-            width: 40px;
+            width: 36px;
+            background-color: #e2e8f0;
         }
 
         .timeline-link {
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 8px; 
+            min-height: 10px;
         }
 
         .timeline-item.active .timeline-dot {
-            background-color: #374151; 
-            width: 50px;
-            border-radius: 2px;
-        }
-
-        html[data-theme="dark"] .timeline-item.active .timeline-dot {
-            background-color: #e5e7eb;
+            background-color: #ff4d00;
+            width: 44px;
         }
 
         .timeline-text {
             position: absolute;
-            right: 70px;
+            right: 54px;
             top: 50%;
             transform: translateY(-50%);
-            padding: 5px;
+            padding: 4px 8px;
             display: none;
             white-space: nowrap;
         }
@@ -106,7 +112,7 @@
             display: block;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 1024px) {
             .timeline-container {
                 display: none;
             }

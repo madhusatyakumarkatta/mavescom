@@ -4,42 +4,42 @@
         {% block head %}
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta charset="utf-8" />
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
         <script>
-            (function () {
-                const theme = localStorage.getItem("theme") || "dark";
-                document.documentElement.setAttribute("data-theme", theme);
-            })();
+            document.documentElement.setAttribute("data-theme", "dark");
         </script>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+            href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
             rel="stylesheet"
         />
-        <link rel="stylesheet" href="/static/style.css?v=4" />
+        <link rel="stylesheet" href="/static/style.css?v=12" />
         <link
             rel="icon"
             type="image/png"
-            href="https://github.com/madhusatyakumarkatta.png"
+            href="/static/favicon.png?v=3"
         />
         <link
             rel="stylesheet"
             type="text/css"
             href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css"
+            crossorigin="anonymous"
         />
         <link
             rel="stylesheet"
             type="text/css"
             href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css"
+            crossorigin="anonymous"
         />
-        <script src="/static/explorer.js?v=5" defer></script>
-        <script src="/static/spider.js?v=9" defer></script>
+        <script src="/static/explorer.js?v=12" defer></script>
+        <script src="/static/cursor.js?v=2" defer></script>
         {% block meta %}{% endblock meta %}
-        <title>{% block title %}{% endblock title %} | Madhu Satyakumar</title>
+        <title>{% block full_title %}{% block title %}{% endblock title %} | MADHU SATYAKUMAR{% endblock full_title %}</title>
         <style type="text/css">
             .sidebar {
                 scrollbar-width: none;
-                transition: transform 0.3s ease-in-out;
+                transition: transform 0.25s ease-out;
                 z-index: 40;
             }
 
@@ -49,40 +49,35 @@
 
             ::-webkit-scrollbar,
             *::-webkit-scrollbar {
-                width: 12px;
-                height: 12px;
+                width: 5px;
+                height: 5px;
             }
 
             ::-webkit-scrollbar-track,
             *::-webkit-scrollbar-track {
-                background: transparent;
+                background: #080808;
             }
 
-            html[data-theme="dark"] ::-webkit-scrollbar-thumb,
-            html[data-theme="dark"] *::-webkit-scrollbar-thumb {
-                background: #2f333b;
-                border-radius: 0px;
-            }
-
-            html[data-theme="light"] ::-webkit-scrollbar-thumb,
-            html[data-theme="light"] *::-webkit-scrollbar-thumb {
-                background: #aeb4bf;
-                border-radius: 0px;
+            ::-webkit-scrollbar-thumb,
+            *::-webkit-scrollbar-thumb {
+                background: #ff4d00;
+                border-radius: 999px;
             }
 
             @media (max-width: 1024px) {
                 .sidebar {
                     position: fixed;
                     top: 0;
-                    left: -288px;
+                    left: -268px;
                     z-index: 50;
                     height: 100vh;
+                    width: 268px;
                     transform: translateX(0);
-                    transition: transform 0.3s ease-in-out;
+                    transition: transform 0.25s ease-out;
                 }
 
                 .sidebar.open {
-                    transform: translateX(288px);
+                    transform: translateX(268px);
                 }
 
                 .sidebar-overlay {
@@ -92,7 +87,7 @@
                     left: 0;
                     width: 100%;
                     height: 100%;
-                    background: rgba(0, 0, 0, 0.5);
+                    background: rgba(0, 0, 0, 0.72);
                     z-index: 40;
                 }
 
@@ -100,7 +95,6 @@
                     display: block;
                 }
             }
-
 
             #main-content {
                 position: relative;
@@ -112,14 +106,6 @@
                 cursor: zoom-in;
             }
 
-            img[data-lightbox] {
-                transition: transform 0.15s ease;
-            }
-
-            img[data-lightbox]:hover {
-                transform: scale(1.05);
-            }
-
             #image-lightbox {
                 position: fixed;
                 inset: 0;
@@ -128,8 +114,7 @@
                 align-items: center;
                 justify-content: center;
                 padding: 1.5rem;
-                background: rgba(0, 0, 0, 0.8);
-                backdrop-filter: blur(4px);
+                background: rgba(12, 12, 12, 0.92);
                 cursor: zoom-out;
             }
 
@@ -138,13 +123,13 @@
             }
 
             #image-lightbox-img {
-                max-width: min(92vw, 900px);
+                max-width: min(92vw, 960px);
                 max-height: 85vh;
                 width: auto;
                 height: auto;
                 object-fit: contain;
-                border-radius: 0.5rem;
-                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+                border-radius: 2.8px;
+                border: 1px solid #e2e8f0;
                 cursor: default;
             }
 
@@ -157,263 +142,377 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                border-radius: 9999px;
-                background: rgba(23, 23, 23, 0.75);
-                color: #f5f5f5;
-                font-size: 1.25rem;
+                border-radius: 2.8px;
+                border: 1px solid #e2e8f0;
+                background: #121212;
+                color: #efefef;
+                font-size: 1.1rem;
                 cursor: pointer;
             }
 
             #image-lightbox-close:hover {
-                background: rgba(38, 38, 38, 0.95);
+                border-color: #ff4d00;
+                color: #ff4d00;
             }
 
-            .brand-name {
-                font-weight: 700;
-                letter-spacing: -0.025em;
-                line-height: 1.2;
-            }
-
-            .brand-avatar {
-                width: 2.5rem;
-                height: 2.5rem;
-                flex-shrink: 0;
-            }
-
-            @media (min-width: 768px) {
-                .brand-avatar {
-                    width: 2.75rem;
-                    height: 2.75rem;
+            /* Foundry Switchable Cursor & Controls */
+            @media (hover: hover) and (pointer: fine) {
+                html.has-custom-cursor,
+                html.has-custom-cursor * {
+                    cursor: none !important;
                 }
             }
 
-            /* Spider & word marks */
-            #spider-canvas {
+            #foundry-cursor-layer {
                 position: fixed;
                 inset: 0;
-                width: 100%;
-                height: 100%;
                 pointer-events: none;
-                z-index: 35;
-                transform: translateZ(0);
-                will-change: transform;
-                isolation: isolate;
+                z-index: 70;
+                opacity: 0;
+                transition: opacity 0.15s ease;
             }
 
-            .sp-w[class*="sp-imp-"] {
-                text-shadow: none !important;
-                transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+            #foundry-cursor-layer.is-visible {
+                opacity: 1;
             }
 
-            .sp-w {
-                display: inline;
-                padding: 1px 2.5px;
-                margin: 0 -2.5px;
-                border-radius: 3px;
-                box-decoration-break: clone;
-                -webkit-box-decoration-break: clone;
-            }
-
-            /* Important sentence / callout line (Dusk Violet) */
-            .sp-w.sp-imp-line {
-                border-radius: 0;
-                background-color: #dcd7e8;
-                box-shadow: inset 0 -2px 0 #6d28d9;
-                color: #1e1b2e;
-            }
-
-            html[data-theme="dark"] .sp-w.sp-imp-line {
-                background-color: #242130;
-                box-shadow: inset 0 -2px 0 #a78bfa;
-                color: #f5f3ff;
-            }
-
-            /* Key emphasized term / phrase */
-            .sp-w.sp-imp-term {
-                border-radius: 2px;
-                background-color: #cfc7e2;
-                box-shadow: inset 0 -2px 0 #5b21b6;
-                color: #1e1b2e;
-            }
-
-            html[data-theme="dark"] .sp-w.sp-imp-term {
-                background-color: #2e2940;
-                box-shadow: inset 0 -2px 0 #c4b5fd;
-                color: #ffffff;
-            }
-
-            /* Key metric / benchmark number */
-            .sp-w.sp-imp-metric {
-                border-radius: 2px;
-                background-color: #4c1d95;
-                color: #f5f3ff;
-                -webkit-text-stroke: 0.3px currentColor;
-            }
-
-            html[data-theme="dark"] .sp-w.sp-imp-metric {
-                background-color: #a78bfa;
-                color: #16181c;
-            }
-
-            .sp-mark-pop {
+            #fc-dot,
+            #fc-ring,
+            #fc-reticle,
+            #fc-coords {
                 position: fixed;
+                top: 0;
+                left: 0;
                 pointer-events: none;
-                border-radius: 3px;
-                z-index: 25;
-                transform-origin: center center;
-                animation: sp-pop-anim 120ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+                display: none;
+                will-change: transform;
             }
 
-            @keyframes sp-pop-anim {
-                0% { transform: scale(0.35); opacity: 0; }
-                65% { transform: scale(1.12); opacity: 1; }
-                100% { transform: scale(1); opacity: 1; }
+            #foundry-cursor-layer[data-mode="ring"] #fc-dot {
+                display: block;
+                width: 6px;
+                height: 6px;
+                border-radius: 999px;
+                background: #ff4d00;
+                transition: width 0.14s ease, height 0.14s ease, background-color 0.14s ease;
             }
 
-            #spider-hud {
+            #foundry-cursor-layer[data-mode="ring"] #fc-ring {
+                display: block;
+                width: 28px;
+                height: 28px;
+                border-radius: 999px;
+                border: 1px solid rgba(239, 239, 239, 0.72);
+                transition: border-color 0.16s ease, background-color 0.16s ease;
+            }
+
+            #foundry-cursor-layer[data-mode="ring"] #fc-ring.is-hover {
+                border-color: #ff4d00;
+                background-color: rgba(255, 77, 0, 0.08);
+            }
+
+            #foundry-cursor-layer[data-mode="reticle"] #fc-reticle {
+                display: block;
+                width: 22px;
+                height: 22px;
+            }
+
+            #foundry-cursor-layer[data-mode="reticle"] #fc-reticle::before,
+            #foundry-cursor-layer[data-mode="reticle"] #fc-reticle::after {
+                content: "";
+                position: absolute;
+                background: #efefef;
+                transition: background-color 0.14s ease;
+            }
+
+            #foundry-cursor-layer[data-mode="reticle"] #fc-reticle::before {
+                left: 0;
+                right: 0;
+                top: 50%;
+                height: 1px;
+                transform: translateY(-50%);
+            }
+
+            #foundry-cursor-layer[data-mode="reticle"] #fc-reticle::after {
+                top: 0;
+                bottom: 0;
+                left: 50%;
+                width: 1px;
+                transform: translateX(-50%);
+            }
+
+            #foundry-cursor-layer[data-mode="reticle"] #fc-reticle span {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 4px;
+                height: 4px;
+                transform: translate(-50%, -50%);
+                background: #ff4d00;
+            }
+
+            #foundry-cursor-layer[data-mode="reticle"] #fc-reticle.is-hover::before,
+            #foundry-cursor-layer[data-mode="reticle"] #fc-reticle.is-hover::after {
+                background: #ff4d00;
+            }
+
+            #foundry-cursor-layer[data-mode="reticle"] #fc-coords {
+                display: block;
+                padding: 2px 5px;
+                border: 1px solid #2a2a2a;
+                border-radius: 2.8px;
+                background: rgba(8, 8, 8, 0.92);
+                color: #9c9c9c;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 10px;
+                letter-spacing: 0.04em;
+                white-space: nowrap;
+            }
+
+            #foundry-cursor-layer[data-mode="reticle"] #fc-coords.is-hover {
+                border-color: #ff4d00;
+                color: #ff4d00;
+            }
+
+            #cursor-hud {
                 position: fixed;
                 right: 1rem;
                 bottom: 1rem;
                 z-index: 45;
                 display: flex;
                 align-items: center;
-                gap: 0.35rem;
-                padding: 0.25rem;
-                border-radius: 0.375rem;
-                font-family: "Geist Mono", monospace;
+                gap: 0.25rem;
+                padding: 0.25rem 0.35rem;
+                border-radius: 2.8px;
+                font-family: "JetBrains Mono", monospace;
                 font-size: 11px;
-                border: 1px solid #b9bec8;
-                background: rgba(236, 238, 242, 0.88);
-                backdrop-filter: blur(6px);
-                opacity: 0;
-                transition: opacity 0.2s ease;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+                border: 1px solid #2a2a2a;
+                background: rgba(8, 8, 8, 0.92);
+                color: #efefef;
+                opacity: 0.82;
+                transition: opacity 0.2s ease, border-color 0.2s ease;
             }
 
-            html[data-theme="dark"] #spider-hud {
-                background: rgba(27, 29, 34, 0.88);
-                border-color: #2f333b;
-                color: #d1d5db;
+            #cursor-hud:hover {
+                opacity: 1;
+                border-color: #3a3a3a;
             }
 
-            #spider-hud button {
-                padding: 0.2rem 0.45rem;
-                border-radius: 0.25rem;
+            #cursor-hud .cursor-hud-label {
+                padding: 0 0.35rem;
+                color: #747474;
+                font-size: 10px;
+            }
+
+            #cursor-hud button {
+                padding: 0.22rem 0.48rem;
+                border-radius: 2.8px;
+                border: 1px solid transparent;
                 cursor: pointer;
-                color: inherit;
-                opacity: 0.78;
-                transition: opacity 0.15s ease, background 0.15s ease;
+                color: #a8a8a8;
+                transition: border-color 0.15s ease, color 0.15s ease;
             }
 
-            #spider-hud button:hover {
-                opacity: 1;
-                background: rgba(156, 163, 175, 0.18);
+            #cursor-hud button:hover {
+                border-color: #555555;
+                color: #efefef;
             }
 
-            #spider-hud button.is-active {
-                opacity: 1;
-                background: rgba(75, 85, 99, 0.22);
-                color: #181a1f;
-            }
-
-            html[data-theme="dark"] #spider-hud button.is-active {
-                background: rgba(156, 163, 175, 0.22);
-                color: #f3f4f6;
-            }
-
-            #spider-fps {
-                display: none;
-                position: fixed;
-                top: 0.75rem;
-                right: 1rem;
-                z-index: 45;
-                padding: 0.2rem 0.5rem;
-                border-radius: 0.25rem;
-                font-family: "Geist Mono", monospace;
-                font-size: 11px;
-                background: rgba(20, 20, 20, 0.85);
-                color: #f5f5f5;
-                pointer-events: none;
+            #cursor-hud button.is-active {
+                border-color: #ff4d00;
+                color: #ff4d00;
             }
         </style>
         {% endblock head %}
     </head>
 
-    <body
-        class="dark:bg-[#16181c] font-sans overflow-x-hidden dark:text-[#e2e5ea] bg-[#e5e7eb] min-h-screen text-[#1c1e22]"
-    >
+    <body class="bg-[#080808] text-[#efefef] overflow-x-hidden min-h-screen antialiased">
         <div id="sidebar-overlay" class="sidebar-overlay"></div>
 
-        <div
+        {% set elbow_svg %}
+        <svg width="13" height="13" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M2 1V7.5H9.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" />
+            <path d="M7.5 5L10.5 7.5L7.5 10V5Z" fill="currentColor" />
+        </svg>
+        {% endset %}
+
+        <aside
             id="sidebar"
-            class="sidebar h-screen w-72 overflow-y-auto top-0 left-0 fixed bg-[#d8dbe2] dark:bg-[#111316] p-2 border-r border-[#bcc1cc] dark:border-[#2a2d34] z-40"
+            class="sidebar h-screen lg:w-[268px] w-[268px] overflow-y-auto top-0 left-0 fixed bg-[#080808] flex flex-col justify-start px-6 py-6"
         >
-            <div
-                class="mobile-top-section lg:hidden flex justify-between items-center mb-4"
-            ></div>
-            <div class="file-explorer mt-2">
-                <div
-                    class="flex mobile-top-section lg:hidden justify-between px-4 items-center gap-4"
-                >
-                <div class="flex gap-2">
-                    <a href="/stuff" class="text-n mb-1">projects</a>
+            <a href="/" class="block group foundry-nowrap">
+                <span class="block basement-heading !lowercase text-[29px] leading-[0.95] tracking-[-0.02em] !text-[#ff4d00]">
+                    mavescom
+                </span>
+            </a>
+
+            <div class="mt-8">
+                <div class="foundry-section-header foundry-nowrap">
+                    <span class="foundry-bracket" aria-hidden="true">{{ elbow_svg | safe }}</span>
+                    <span>ARCHIVE</span>
                 </div>
-                    <div class="flex items-center gap-4">
-                        <a href="/search">
-                            <i
-                                class="search-toggle ph ph-magnifying-glass cursor-pointer"
-                            ></i
-                        ></a>
-                        <i
-                            id="mobile-theme-toggle"
-                            class="ph-fill cursor-pointer ph-sun"
-                        ></i>
-                    </div>
-                </div>
-                <ul class="file-tree overflow-y-auto text-n">
-                    {% for node in file_tree %} {% include "file_node.html" %}
+
+                <ul class="file-tree mt-3.5 pl-[22px] space-y-2.5">
+                    {% for node in file_tree %}
+                        {% include "file_node.html" %}
                     {% endfor %}
                 </ul>
             </div>
-        </div>
 
-        <div class="lg:pl-72 min-h-screen w-full flex justify-center">
-        <div
-            id="main-content"
-            class="relative z-10 w-full max-w-[680px] min-h-screen flex flex-col px-5 sm:px-8 py-8"
-        >
-            <div class="navbar mb-6 items-center flex w-full justify-between gap-4">
-                <div class="flex items-center gap-3 min-w-0">
-                    <img
-                        src="/static/images/me.png"
-                        onerror="this.src='https://github.com/madhusatyakumarkatta.png'"
-                        alt="Madhu Satyakumar"
-                        data-lightbox
-                        class="brand-avatar rounded-full object-cover cursor-pointer"
-                    />
-                    <a href="/" class="brand-name font-bold text-lg sm:text-xl md:text-2xl truncate">Madhu Satyakumar</a>
+            <div class="mt-8 foundry-nowrap">
+                <div class="foundry-section-header">
+                    <span class="foundry-bracket" aria-hidden="true">{{ elbow_svg | safe }}</span>
+                    <span>SOCIAL</span>
                 </div>
-                <div class="flex items-center gap-4 shrink-0">
-                    <a class="hidden lg:block text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition" href="/stuff">projects</a>
-                    <i
-                        id="theme-toggle"
-                        class="ph-fill hidden lg:block cursor-pointer text-xl ph-sun"
-                    ></i>
-                    <a href="/search" aria-label="Search">
-                        <i
-                            class="search-toggle ph ph-magnifying-glass cursor-pointer text-xl"
-                        ></i
-                    ></a>
-                    <i
-                        id="mobile-menu-toggle"
-                        class="ph cursor-pointer text-2xl ph-list lg:hidden"
-                    ></i>
+                <div class="mt-3 pl-[22px] flex flex-col items-start gap-2.5">
+                    <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="foundry-nav-link">GITHUB</a>
+                    <a href="https://linkedin.com/in/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="foundry-nav-link">LINKEDIN</a>
+                    <a href="https://www.instagram.com/maaveyyy/" target="_blank" rel="noopener noreferrer" class="foundry-nav-link">INSTAGRAM</a>
+                    <a href="mailto:kmadhusatyakumar@gmail.com" class="foundry-nav-link">EMAIL</a>
                 </div>
             </div>
+        </aside>
 
-            <div id="content" class="grow">
-                {% block content %}{% endblock content %}
+        <div class="lg:pl-[268px] min-h-screen w-full">
+            <div id="main-content" class="relative z-10 w-full max-w-[1440px] min-h-screen flex flex-col">
+                <div class="foundry-ticker foundry-nowrap" aria-hidden="true">
+                    <div class="foundry-ticker-track">
+                        <div class="foundry-ticker-group">
+                            <span>MADHU SATYAKUMAR</span><span>—</span>
+                            <span>SOFTWARE DEVELOPER &amp; FREELANCE ENGINEER</span><span>—</span>
+                            <span>CS UNDERGRAD @ AMRITA AMARAVATI (2025–2029)</span><span>—</span>
+                            <span>SCALABLE BACKENDS, FULL-STACK WEB &amp; APPLIED AI</span><span>—</span>
+                            <span>SET IN BASEMENT GROTESQUE BLACK</span><span>—</span>
+                        </div>
+                        <div class="foundry-ticker-group">
+                            <span>MADHU SATYAKUMAR</span><span>—</span>
+                            <span>SOFTWARE DEVELOPER &amp; FREELANCE ENGINEER</span><span>—</span>
+                            <span>CS UNDERGRAD @ AMRITA AMARAVATI (2025–2029)</span><span>—</span>
+                            <span>SCALABLE BACKENDS, FULL-STACK WEB &amp; APPLIED AI</span><span>—</span>
+                            <span>SET IN BASEMENT GROTESQUE BLACK</span><span>—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <header class="w-full px-5 lg:px-8 pt-2 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 foundry-nowrap">
+                    <div class="flex items-center gap-3 shrink-0">
+                        <button id="mobile-menu-toggle" type="button" aria-label="Toggle sidebar"
+                            class="lg:hidden inline-flex items-center justify-center px-2.5 py-1.5 border border-[#2a2a2a] rounded-[2.8px] text-[#efefef] hover:border-[#ff4d00] hover:text-[#ff4d00] transition cursor-pointer">
+                            <i class="ph ph-list text-base"></i>
+                        </button>
+                        <a href="/" class="font-mono text-xs uppercase tracking-[0.04em] text-[#747474] hover:text-[#ff4d00] transition truncate">
+                            <span class="lowercase">mavescom</span> // {% block header_path %}ARCHIVE{% endblock header_path %}
+                        </a>
+                    </div>
+
+                    <form action="/search" method="get" role="search"
+                        class="w-full sm:flex-1 sm:max-w-[380px] min-w-0">
+                        <div class="flex items-center border-b border-[#242424] focus-within:border-[#ff4d00] bg-transparent px-1 py-1 transition">
+                            <span class="font-mono text-xs text-[#ff4d00] mr-2 select-none" aria-hidden="true">/</span>
+                            <input
+                                id="header-search-input"
+                                type="search"
+                                name="q"
+                                value="{{ search_query | default('') }}"
+                                placeholder="SEARCH..."
+                                autocomplete="off"
+                                aria-label="Search garden and projects"
+                                class="w-full bg-transparent font-mono text-xs uppercase tracking-[0.04em] text-[#efefef] placeholder:text-[#5c5c5c] focus:outline-none"
+                            />
+                            <button type="submit" aria-label="Submit search"
+                                class="ml-2 font-mono text-[11px] uppercase tracking-[0.04em] text-[#5c5c5c] hover:text-[#ff4d00] transition cursor-pointer shrink-0">
+                                ↵
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a href="/stuff" class="foundry-btn-ghost py-1.5 px-3">EXPLORE</a>
+                        <a href="mailto:kmadhusatyakumar@gmail.com" class="foundry-btn-accent py-1.5 px-3">CONTACT</a>
+                    </div>
+                </header>
+
+                <main id="content" class="grow">
+                    {% block content %}{% endblock content %}
+                </main>
+
+                <section class="px-5 lg:px-8 py-12 foundry-nowrap">
+                    <footer class="border border-[#262626] grid grid-cols-1 md:grid-cols-4 bg-[#080808]">
+                        <div class="md:col-span-2 p-6 lg:p-8 border-b md:border-b-0 md:border-r border-[#262626] flex flex-col justify-between min-h-[190px]">
+                            <div class="font-mono text-[11px] uppercase tracking-[0.06em] text-[#747474]">
+                                WORKBENCH // EDITION 2026
+                            </div>
+                            <div class="mt-4">
+                                <div class="basement-heading text-[clamp(1.6rem,2.65vw,2.4rem)] leading-[0.94] tracking-[-0.02em] text-[#efefef]">
+                                    <span class="basement-outlined">MADHU</span><br />
+                                    SATYAKUMAR<span class="text-[#ff4d00]">.</span>
+                                </div>
+                            </div>
+                            <div class="mt-4 font-mono text-[11px] uppercase tracking-[0.04em] text-[#747474]">
+                                BASEMENT GROTESQUE · SIL OFL 1.1
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-2 p-6 lg:p-8 border-b border-[#262626] flex flex-col justify-between min-h-[190px]">
+                            <div class="font-mono text-[11px] uppercase tracking-[0.06em] text-[#747474]">
+                                CHANNELS // ARCHIVE
+                            </div>
+
+                            <ul class="mt-6 flex flex-wrap justify-between gap-4">
+                                <li>
+                                    <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-sm lg:text-base">
+                                        <span>GITHUB</span>
+                                        <svg width="13" height="13" viewBox="0 0 19 19" fill="none" aria-hidden="true">
+                                            <path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" />
+                                        </svg>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="https://linkedin.com/in/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-sm lg:text-base">
+                                        <span>LINKEDIN</span>
+                                        <svg width="13" height="13" viewBox="0 0 19 19" fill="none" aria-hidden="true">
+                                            <path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" />
+                                        </svg>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="https://www.instagram.com/maaveyyy/" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-sm lg:text-base">
+                                        <span>INSTAGRAM</span>
+                                        <svg width="13" height="13" viewBox="0 0 19 19" fill="none" aria-hidden="true">
+                                            <path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" />
+                                        </svg>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="/stuff" class="basement-underlined basement-heading text-sm lg:text-base text-[#ff4d00]">
+                                        <span>PROJECTS</span>
+                                        <svg width="13" height="13" viewBox="0 0 19 19" fill="none" aria-hidden="true">
+                                            <path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#ff4d00" />
+                                        </svg>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="md:col-span-2 grid grid-cols-2 border-b md:border-b-0 md:border-r border-[#262626] h-11">
+                            <a href="/static/pdfs/resume.pdf" target="_blank" rel="noopener noreferrer"
+                                class="flex items-center justify-center border-r border-[#262626] basement-heading text-xs tracking-[0.04em] hover:bg-[#efefef] hover:text-[#121212] transition">
+                                RESUME
+                            </a>
+                            <a href="mailto:kmadhusatyakumar@gmail.com"
+                                class="flex items-center justify-center basement-heading text-xs tracking-[0.04em] text-[#ff4d00] hover:bg-[#efefef] hover:text-[#121212] transition">
+                                CONTACT
+                            </a>
+                        </div>
+
+                        <div class="md:col-span-2 flex items-center justify-center px-4 h-11 font-mono text-[11px] uppercase tracking-[0.04em] text-[#747474]">
+                            © 2026 MADHU SATYAKUMAR · ALL RIGHTS RESERVED
+                        </div>
+                    </footer>
+                </section>
             </div>
-        </div>
         </div>
 
         <div id="image-lightbox" aria-hidden="true" role="dialog" aria-modal="true">
@@ -423,13 +522,17 @@
             <img id="image-lightbox-img" src="" alt="" />
         </div>
 
-        <div id="spider-pop-host" aria-hidden="true"></div>
-        <canvas id="spider-canvas" aria-hidden="true"></canvas>
-        <div id="spider-fps" aria-hidden="true"></div>
-        <div id="spider-hud" aria-label="Spider controls">
-            <button id="sp-btn-pause" type="button">pause [space]</button>
-            <button id="sp-btn-auto" type="button">auto [a]</button>
-            <button id="sp-btn-clear" type="button">clear [x]</button>
+        <div id="foundry-cursor-layer" aria-hidden="true">
+            <div id="fc-dot"></div>
+            <div id="fc-ring"></div>
+            <div id="fc-reticle"><span></span></div>
+            <div id="fc-coords"></div>
+        </div>
+        <div id="cursor-hud" aria-label="Cursor options">
+            <span class="cursor-hud-label">CURSOR [C]</span>
+            <button type="button" data-cursor-mode="ring">RING</button>
+            <button type="button" data-cursor-mode="reticle">RETICLE</button>
+            <button type="button" data-cursor-mode="native">NATIVE</button>
         </div>
     </body>
 </html>
