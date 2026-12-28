@@ -1,7 +1,8 @@
 document.addEventListener('DOMContentLoaded', function () {
+    document.documentElement.setAttribute('data-theme', 'dark');
+
     document.addEventListener('click', function (event) {
         const folderLabel = event.target.closest('.folder-label');
-        
         if (folderLabel) {
             const clickedLink = event.target.closest('a');
             if (clickedLink && clickedLink.getAttribute('href') && clickedLink.getAttribute('href') !== '#') {
@@ -12,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (directory) {
                 const folderContents = directory.querySelector(':scope > .folder-contents') || directory.querySelector('.folder-contents');
                 const toggleIcon = folderLabel.querySelector('.toggle-icon');
-                
+
                 if (folderContents) {
                     const isHidden = folderContents.classList.contains('hidden');
                     if (isHidden) {
@@ -32,83 +33,135 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 }
             }
+            return;
+        }
+
+        const specimenBtn = event.target.closest('.specimen-toggle');
+        if (specimenBtn) {
+            const card = specimenBtn.closest('[data-specimen-card]');
+            if (!card) return;
+            const display = card.querySelector('.specimen-display');
+            const preview = card.querySelector('.specimen-preview');
+            if (!display || !preview) return;
+
+            const current = specimenBtn.dataset.mode || 'split';
+            if (current === 'split') {
+                specimenBtn.dataset.mode = 'type';
+                specimenBtn.textContent = '[ Aa ONLY ]';
+                preview.classList.add('hidden');
+            } else if (current === 'type') {
+                specimenBtn.dataset.mode = 'img';
+                specimenBtn.textContent = '[ IMG FOCUS ]';
+                preview.classList.remove('hidden');
+                display.classList.add('hidden');
+            } else {
+                specimenBtn.dataset.mode = 'split';
+                specimenBtn.textContent = '[ Aa / IMG ]';
+                preview.classList.remove('hidden');
+                display.classList.remove('hidden');
+            }
+            return;
+        }
+
+        const presetBtn = event.target.closest('.demo-preset');
+        if (presetBtn) {
+            const demoInput = document.getElementById('demo-input');
+            if (demoInput && presetBtn.dataset.text) {
+                demoInput.value = presetBtn.dataset.text;
+                resizeDemoTextarea();
+            }
         }
     });
 
-    function setupThemeToggle(toggleElementId) {
-        const themeToggleBtn = document.getElementById(toggleElementId);
-        if (themeToggleBtn) {
-            const htmlElement = document.documentElement;
-            
-            const savedTheme = localStorage.getItem('theme') || 'dark';
-            htmlElement.setAttribute('data-theme', savedTheme);
-            updateThemeUI(savedTheme, themeToggleBtn);
-            
-            themeToggleBtn.addEventListener('click', function () {
-                const currentTheme = htmlElement.getAttribute('data-theme');
-                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-                
-                htmlElement.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                
-                ['theme-toggle', 'mobile-theme-toggle'].forEach(id => {
-                    const btn = document.getElementById(id);
-                    if (btn) updateThemeUI(newTheme, btn);
-                });
-            });
-        }
+    // Interactive Basement Specimen Lab sliders
+    const demoInput = document.getElementById('demo-input');
+    const demoSize = document.getElementById('demo-size');
+    const demoTracking = document.getElementById('demo-tracking');
+    const demoLeading = document.getElementById('demo-leading');
+    const demoReadout = document.getElementById('demo-readout');
+    const demoSizeVal = document.getElementById('demo-size-val');
+    const demoTrackingVal = document.getElementById('demo-tracking-val');
+    const demoLeadingVal = document.getElementById('demo-leading-val');
+
+    function resizeDemoTextarea() {
+        if (!demoInput) return;
+        demoInput.style.height = 'auto';
+        demoInput.style.height = demoInput.scrollHeight + 'px';
     }
-    
-    function updateThemeUI(theme, toggleBtn) {
-        if (theme === 'dark') {
-            toggleBtn.classList.remove('ph-moon-stars');
-            toggleBtn.classList.add('ph-sun');
-        } else {
-            toggleBtn.classList.remove('ph-sun');
-            toggleBtn.classList.add('ph-moon-stars');
-        }
+
+    function syncDemoStyles() {
+        if (!demoInput || !demoSize || !demoTracking || !demoLeading) return;
+        const s = demoSize.value;
+        const t = demoTracking.value;
+        const l = demoLeading.value;
+        demoInput.style.fontSize = s + 'px';
+        demoInput.style.letterSpacing = t + 'px';
+        demoInput.style.lineHeight = l + '%';
+        if (demoSizeVal) demoSizeVal.textContent = s + 'PX';
+        if (demoTrackingVal) demoTrackingVal.textContent = t + 'px';
+        if (demoLeadingVal) demoLeadingVal.textContent = l + '%';
+        if (demoReadout) demoReadout.textContent = `S: ${s}PX | T: ${t}px | L: ${l}%`;
+        resizeDemoTextarea();
     }
-    
-    setupThemeToggle('theme-toggle');
-    setupThemeToggle('mobile-theme-toggle');
-    
+
+    if (demoInput && demoSize && demoTracking && demoLeading) {
+        if (window.innerWidth < 768) {
+            demoSize.value = '38';
+        }
+        [demoSize, demoTracking, demoLeading].forEach((slider) => {
+            slider.addEventListener('input', syncDemoStyles);
+        });
+        demoInput.addEventListener('input', resizeDemoTextarea);
+        window.addEventListener('resize', resizeDemoTextarea);
+        syncDemoStyles();
+    }
+
     const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
     const sidebar = document.getElementById('sidebar');
     const sidebarOverlay = document.getElementById('sidebar-overlay');
-    
+
     if (mobileMenuToggle && sidebar && sidebarOverlay) {
         mobileMenuToggle.addEventListener('click', function () {
             sidebar.classList.toggle('open');
             sidebarOverlay.classList.toggle('open');
         });
-        
+
         sidebarOverlay.addEventListener('click', function () {
             sidebar.classList.remove('open');
             sidebarOverlay.classList.remove('open');
         });
     }
-    
+
     function expandToCurrentFile() {
         const currentPath = decodeURIComponent(window.location.pathname).replace(/\/+$/, '') || '/';
+
+        document.querySelectorAll('.nav-tag').forEach((link) => {
+            const href = decodeURIComponent(link.getAttribute('href') || '').replace(/\/+$/, '') || '/';
+            if (href === currentPath) {
+                link.classList.add('is-active');
+            } else {
+                link.classList.remove('is-active');
+            }
+        });
+
         const fileLinks = document.querySelectorAll('.file-link');
-        
-        const activeFileLink = Array.from(fileLinks).find(link => {
+        const activeFileLink = Array.from(fileLinks).find((link) => {
             const href = decodeURIComponent(link.getAttribute('href') || '').replace(/\/+$/, '') || '/';
             return href === currentPath;
         });
-        
+
         if (activeFileLink) {
-            fileLinks.forEach(link => {
-                link.classList.remove('font-bold');
+            fileLinks.forEach((link) => {
+                link.classList.remove('font-bold', 'is-active');
             });
-            
-            activeFileLink.classList.add('font-bold');
-            
+
+            activeFileLink.classList.add('font-bold', 'is-active');
+
             let parentDirectory = activeFileLink.closest('.directory');
             while (parentDirectory) {
                 const folderContents = parentDirectory.querySelector(':scope > .folder-contents') || parentDirectory.querySelector('.folder-contents');
                 const toggleIcon = parentDirectory.querySelector(':scope > .folder-label .toggle-icon') || parentDirectory.querySelector('.toggle-icon');
-                
+
                 if (folderContents) {
                     folderContents.classList.remove('hidden');
                     folderContents.classList.add('block');
@@ -117,12 +170,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     toggleIcon.classList.remove('ph-caret-right');
                     toggleIcon.classList.add('ph-caret-down');
                 }
-                
+
                 parentDirectory = parentDirectory.parentElement.closest('.directory');
             }
         }
     }
-    
+
     expandToCurrentFile();
 
     const lightbox = document.getElementById('image-lightbox');

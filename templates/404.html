@@ -1,9 +1,21 @@
 {% extends "base.html" %}
-{% block title %}page not found{% endblock title %}
-{% block head %}
-    {{ super() }}
-{% endblock head %}
+{% block title %}404{% endblock title %}
+{% block header_path %}ERROR // 404{% endblock header_path %}
+{% block head %}{{ super() }}{% endblock head %}
 {% block content %}
-<h1 class="text-2xl font-bold">welp, thats funny</h1>
-<p class="text-n normal-text mt-2">i could not find that page.</p>
+<div class="px-5 lg:px-8 py-14">
+    <div class="font-mono text-xs uppercase tracking-[0.06em] text-[#747474] mb-4 foundry-nowrap">
+        ERR // SPECIMEN NOT FOUND
+    </div>
+    <h1 class="foundry-specimen text-[clamp(5rem,18vw,14rem)] leading-[0.88] text-[#efefef] foundry-nowrap">
+        404<span class="text-[#ff4d00]">.</span>
+    </h1>
+    <p class="mt-6 max-w-[44ch] text-[15px] md:text-[16px] leading-[1.5] text-[#efefef]">
+        Welp, that’s funny — that route does not exist in this directory.
+    </p>
+    <div class="mt-6 flex gap-2 foundry-nowrap">
+        <a href="/" class="foundry-btn-accent">RETURN INDEX →</a>
+        <a href="/search" class="foundry-btn-ghost">SEARCH</a>
+    </div>
+</div>
 {% endblock content %}

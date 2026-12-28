@@ -1,10 +1,7 @@
 {% extends "base.html" %}
-{% block head %}
-    {{ super() }}
-{% endblock head %}
-{% block title %}
-{% if query %}search - {{ query }}{% else %}search{% endif %}
-{% endblock title %}
+{% block head %}{{ super() }}{% endblock head %}
+{% block title %}{% if query %}SEARCH - {{ query }}{% else %}SEARCH{% endif %}{% endblock title %}
+{% block header_path %}SEARCH{% endblock header_path %}
 
 {% block meta %}
 <meta property="og:title" content="{% if query %}search - {{ query }}{% else %}search{% endif %} | Madhu Satyakumar">
@@ -19,59 +16,67 @@
 
 {% block content %}
 <div class="w-full">
-    <h1 class="text-2xl font-bold mb-6">Search</h1>
-    
-    <form id="search-form" action="/search" method="get" class="mb-6">
-        <div class="flex gap-2">
-            <input id="search-input" type="text" name="q" value="{{ query | default(value='') }}"
-                autocomplete="off"
-                class="flex-grow px-3 py-2 border-[1px] focus:outline-none outline-none bg-[#eceef2]/70 dark:bg-[#1c1f24] text-[#181a1f] dark:text-[#f1f3f5] placeholder:text-[#6b7280] border-[#c4c9d2] dark:border-[#2a2d34] focus:border-[#6b7280] dark:focus:border-[#6b7280]"
-                placeholder="Search posts, notes, projects...">
-            <button type="submit" aria-label="Search"
-                class="bg-[#181a1f] dark:bg-[#e5e7eb] text-[#f5f7fa] dark:text-[#16181c] hover:opacity-90 transition cursor-pointer flex justify-center items-center px-4 py-2 shrink-0">
-                <span class="sm:block hidden text-sm font-mono">Search</span>
-                <span class="sm:hidden flex items-center justify-center">
-                    <i class="ph ph-magnifying-glass text-lg"></i>
-                </span>
-            </button>
+    <div class="border-b border-[#e2e8f0] px-5 lg:px-8 py-8 lg:py-10">
+        <div class="font-mono text-xs uppercase tracking-[0.06em] text-[#747474] mb-3 foundry-nowrap">
+            INDEX QUERY // FULL-TEXT CLIENT SEARCH
         </div>
-    </form>
+        <h1 class="foundry-specimen text-[clamp(3rem,9vw,7.5rem)] leading-[0.92] text-[#efefef] foundry-nowrap">
+            SEARCH<span class="text-[#ff4d00]">.</span>
+        </h1>
 
-    <div id="search-results">
+        <form id="search-form" action="/search" method="get" class="mt-7 max-w-3xl foundry-nowrap">
+            <div class="flex gap-2">
+                <input id="search-input" type="text" name="q" value="{{ query | default(value='') }}"
+                    autocomplete="off"
+                    class="flex-grow px-3.5 py-2.5 border border-[#e2e8f0] rounded-[2.8px] focus:outline-none focus:border-[#ff4d00] bg-[#121212] text-[#efefef] placeholder:text-[#747474] font-mono text-sm"
+                    placeholder="QUERY POSTS, NOTES, PROJECTS...">
+                <button type="submit" aria-label="Search"
+                    class="foundry-btn-accent shrink-0 px-5">
+                    <span class="sm:inline hidden">QUERY ↗</span>
+                    <span class="sm:hidden flex items-center justify-center">
+                        <i class="ph ph-magnifying-glass text-base"></i>
+                    </span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div id="search-results" class="px-5 lg:px-8 py-8">
     {% if has_query %}
         {% if results and results | length > 0 %}
-            <div class="my-4">
-                <p class="text-[#4b5563] dark:text-[#9ca3af] mb-4">Found results in {{ results | length }} item{% if results | length != 1 %}s{% endif %} for "{{ query }}"</p>
-                
+            <p class="font-mono text-xs uppercase tracking-[0.04em] text-[#747474] mb-6 foundry-nowrap">
+                FOUND {{ results | length }} MATCH{% if results | length != 1 %}ES{% endif %} FOR "{{ query }}"
+            </p>
+            <div class="divide-y divide-[#3a3a3a] border-t border-b border-[#e2e8f0]">
                 {% for item in results %}
-                <div class="mb-6">
-                    <h3 class="font-semibold text-normal mb-2 flex items-center gap-2">
-                        <a href="{{ item.url }}" class="link">{{ item.title }}</a>
+                <div class="py-5">
+                    <h3 class="mb-2 flex items-center gap-3">
+                        <a href="{{ item.url }}" class="font-mono text-sm uppercase tracking-[0.04em] text-[#efefef] hover:text-[#ff4d00] underline underline-offset-4 decoration-[#e2e8f0]">{{ item.title }}</a>
                         {% if item.kind %}
-                        <span class="font-mono text-[11px] px-1.5 py-0.5 bg-[#d5d9e0] dark:bg-[#25282f] text-[#4b5563] dark:text-[#9ca3af]">{{ item.kind }}</span>
+                        <span class="foundry-tag !py-0.5 !px-2 !text-[10px]">{{ item.kind }}</span>
                         {% endif %}
                     </h3>
-                    
                     {% for context in item.contexts %}
-                    <a href="{{ context.url }}" class="mt-2 p-3 border-[1px] bg-[#eceef2]/50 dark:bg-[#1c1f24]/60 hover:border-[#9ca3af] dark:hover:border-[#4b5563] block border-[#c4c9d2] dark:border-[#2a2d34] mb-2 transition">
-                        <p class="whitespace-pre-line text-sm text-[#4b5563] dark:text-[#c7ccd4]">{{ context.context }}</p>
+                    <a href="{{ context.url }}" class="mt-2 p-3 border border-[#3a3a3a] hover:border-[#ff4d00] rounded-[2.8px] block transition">
+                        <p class="whitespace-pre-line text-sm text-[#efefef]">{{ context.context }}</p>
                     </a>
                     {% endfor %}
                 </div>
                 {% endfor %}
             </div>
         {% else %}
-            <div class="p-4 border border-[#c4c9d2] dark:border-[#2a2d34] bg-[#eceef2]/60 dark:bg-[#1c1f24]/70 text-sm font-mono text-[#4b5563] dark:text-[#9ca3af] my-4">
-                <p>No results found for "{{ query }}".</p>
+            <div class="p-4 border border-[#e2e8f0] rounded-[2.8px] font-mono text-xs uppercase tracking-[0.04em] text-[#747474]">
+                NO RESULTS FOUND FOR "{{ query }}".
             </div>
         {% endif %}
     {% else %}
-        <div class="p-4 border border-[#c4c9d2] dark:border-[#2a2d34] bg-[#eceef2]/60 dark:bg-[#1c1f24]/70 text-sm font-mono text-[#4b5563] dark:text-[#9ca3af] my-4">
-            <p>Enter a search term above to find content on this site.</p>
+        <div class="p-4 border border-[#3a3a3a] rounded-[2.8px] font-mono text-xs uppercase tracking-[0.04em] text-[#747474]">
+            ENTER A QUERY ABOVE TO SCAN ARTICLES, NOTES, AND PROJECTS.
         </div>
     {% endif %}
     </div>
 </div>
+
 <script>
     (function () {
         const form = document.getElementById("search-form");
@@ -115,7 +120,7 @@
                     parent.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
                 }
                 const mark = document.createElement("mark");
-                mark.className = "bg-[#cfc7e2] dark:bg-[#2e2940] text-[#1e1b2e] dark:text-[#f5f3ff] px-0.5 rounded-xs";
+                mark.className = "bg-[#efefef] text-[#121212] border border-[#ff4d00] px-1 rounded-[2.8px]";
                 mark.textContent = match[0];
                 parent.appendChild(mark);
                 lastIndex = regex.lastIndex;
@@ -128,7 +133,7 @@
         function renderMessage(text) {
             container.replaceChildren();
             const box = document.createElement("div");
-            box.className = "p-4 border border-[#c4c9d2] dark:border-[#2a2d34] bg-[#eceef2]/60 dark:bg-[#1c1f24]/70 text-sm font-mono text-[#4b5563] dark:text-[#9ca3af] my-4";
+            box.className = "p-4 border border-[#3a3a3a] rounded-[2.8px] font-mono text-xs uppercase tracking-[0.04em] text-[#747474]";
             const p = document.createElement("p");
             p.textContent = text;
             box.appendChild(p);
@@ -190,7 +195,7 @@
             }
 
             if (!query) {
-                renderMessage("Enter a search term above to find content on this site.");
+                renderMessage("ENTER A QUERY ABOVE TO SCAN ARTICLES, NOTES, AND PROJECTS.");
                 return;
             }
 
@@ -198,57 +203,58 @@
             try {
                 docs = await loadIndex();
             } catch (err) {
-                renderMessage("Search index is unavailable right now.");
+                renderMessage("SEARCH INDEX IS UNAVAILABLE RIGHT NOW.");
                 return;
             }
 
             const results = searchDocs(docs, query);
             if (results.length === 0) {
-                renderMessage(`No results found for "${query}".`);
+                renderMessage(`NO RESULTS FOUND FOR "${query}".`);
                 return;
             }
 
             container.replaceChildren();
-            const wrap = document.createElement("div");
-            wrap.className = "my-4";
 
             const count = document.createElement("p");
-            count.className = "text-[#4b5563] dark:text-[#9ca3af] mb-4";
-            count.textContent = `Found results in ${results.length} item${results.length === 1 ? "" : "s"} for "${query}"`;
-            wrap.appendChild(count);
+            count.className = "font-mono text-xs uppercase tracking-[0.04em] text-[#747474] mb-6 foundry-nowrap";
+            count.textContent = `FOUND ${results.length} MATCH${results.length === 1 ? "" : "ES"} FOR "${query}"`;
+            container.appendChild(count);
+
+            const list = document.createElement("div");
+            list.className = "divide-y divide-[#3a3a3a] border-t border-b border-[#e2e8f0]";
 
             for (const result of results) {
                 const item = document.createElement("div");
-                item.className = "mb-6";
+                item.className = "py-5";
 
                 const title = document.createElement("h3");
-                title.className = "font-semibold text-normal mb-2 flex items-center gap-2";
+                title.className = "mb-2 flex items-center gap-3 flex-wrap";
                 const titleLink = document.createElement("a");
                 titleLink.href = result.url;
-                titleLink.className = "link";
+                titleLink.className = "font-mono text-sm uppercase tracking-[0.04em] text-[#efefef] hover:text-[#ff4d00] underline underline-offset-4 decoration-[#e2e8f0]";
                 appendHighlightedText(titleLink, result.title, result.tokens);
                 title.appendChild(titleLink);
 
                 if (result.kind) {
                     const badge = document.createElement("span");
-                    badge.className = "font-mono text-[11px] px-1.5 py-0.5 bg-[#d5d9e0] dark:bg-[#25282f] text-[#4b5563] dark:text-[#9ca3af]";
+                    badge.className = "foundry-tag !py-0.5 !px-2 !text-[10px]";
                     badge.textContent = result.kind;
                     title.appendChild(badge);
                 }
 
                 const contextLink = document.createElement("a");
                 contextLink.href = result.url;
-                contextLink.className = "mt-2 p-3 border-[1px] bg-[#eceef2]/50 dark:bg-[#1c1f24]/60 hover:border-[#9ca3af] dark:hover:border-[#4b5563] block border-[#c4c9d2] dark:border-[#2a2d34] mb-2 transition";
+                contextLink.className = "mt-2 p-3 border border-[#3a3a3a] hover:border-[#ff4d00] rounded-[2.8px] block transition";
                 const context = document.createElement("p");
-                context.className = "whitespace-pre-line text-sm text-[#4b5563] dark:text-[#c7ccd4]";
+                context.className = "whitespace-pre-line text-sm text-[#efefef]";
                 appendHighlightedText(context, result.context, result.tokens);
                 contextLink.appendChild(context);
 
                 item.appendChild(title);
                 item.appendChild(contextLink);
-                wrap.appendChild(item);
+                list.appendChild(item);
             }
-            container.appendChild(wrap);
+            container.appendChild(list);
         }
 
         form.addEventListener("submit", function (event) {

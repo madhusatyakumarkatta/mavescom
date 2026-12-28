@@ -565,6 +565,7 @@
           if (
             el.classList.contains('katex') ||
             el.classList.contains('timeline-container') ||
+            el.classList.contains('foundry-nowrap') ||
             el.classList.contains('sp-w')
           ) {
             return NodeFilter.FILTER_REJECT;
@@ -843,7 +844,6 @@
       this.schedule(delayMs, () => {
         if (!wb.marked) return;
         if (!wb.multiLine) {
-          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
           const pop = document.createElement('div');
           pop.className = 'sp-mark-pop';
           pop.style.left = wb.x - this.scrollX + 'px';
@@ -851,12 +851,13 @@
           pop.style.width = wb.w + 'px';
           pop.style.height = wb.h + 'px';
           if (cls === 'sp-imp-metric') {
-            pop.style.backgroundColor = isDark ? 'rgba(167, 139, 250, 0.55)' : 'rgba(76, 29, 149, 0.45)';
+            pop.style.backgroundColor = 'rgba(239, 239, 239, 0.85)';
+            pop.style.border = '1px solid #ff4d00';
           } else if (cls === 'sp-imp-term') {
-            pop.style.backgroundColor = isDark ? 'rgba(196, 181, 253, 0.2)' : 'rgba(91, 33, 182, 0.16)';
-            pop.style.border = isDark ? '1px solid rgba(196, 181, 253, 0.4)' : '1px solid rgba(91, 33, 182, 0.32)';
+            pop.style.backgroundColor = 'rgba(255, 77, 0, 0.16)';
+            pop.style.border = '1px solid rgba(255, 77, 0, 0.5)';
           } else {
-            pop.style.backgroundColor = isDark ? 'rgba(167, 139, 250, 0.14)' : 'rgba(109, 40, 217, 0.12)';
+            pop.style.backgroundColor = 'rgba(255, 77, 0, 0.10)';
           }
           this.popHostEl.appendChild(pop);
           this.activePopNodes.add(pop);

@@ -44,7 +44,14 @@ PROJECTS_DATA = [
                 "name": "Niriksh",
                 "desc": "A domain-specific semantic search engine helping civil engineers, contractors, and MSMEs query Indian BIS/IS standards with automated compliance checks and tender specification generation.",
                 "tech": ["next.js", "python", "search algorithms"],
-                "link": "https://github.com/mannank77/BYTEMINDS"
+                "link": "https://github.com/mannank77/BYTEMINDS",
+                "image": "/static/images/niriksh.jpg"
+            },
+            {
+                "name": "doing",
+                "desc": "A productivity-focused technology venture architected to help users take action rather than overthink, featuring sub-100ms workflow interactions and schema-driven state synchronization.",
+                "tech": ["next.js", "typescript", "postgresql"],
+                "link": "https://github.com/madhusatyakumarkatta/doing"
             }
         ]
     },
@@ -56,6 +63,12 @@ PROJECTS_DATA = [
                 "desc": "Minimalist, open-source Android music player engineered to eliminate latency and telemetry bloat with custom audio decoding and low-power background playback.",
                 "tech": ["android", "kotlin", "java", "exoplayer"],
                 "link": "https://github.com/madhusatyakumarkatta/kriti"
+            },
+            {
+                "name": "BrailleVision",
+                "desc": "Hardware-accelerated computer vision pipeline decoding tactile Braille in real time via topological dot matrix alignment and reactive JavaFX transcription.",
+                "tech": ["java", "javafx", "opencv", "vision"],
+                "link": "https://github.com/madhusatyakumarkatta/Braillevision"
             }
         ]
     },
@@ -66,7 +79,14 @@ PROJECTS_DATA = [
                 "name": "temp",
                 "desc": "Account-free online clipboard for temporary text and file sharing with 8-character access codes, server-enforced UTC expiry, and automatic storage cleanup.",
                 "tech": ["next.js", "typescript", "drizzle orm", "supabase"],
-                "link": "https://github.com/madhusatyakumarkatta/temp"
+                "link": "https://github.com/madhusatyakumarkatta/temp",
+                "image": "/static/images/temp.png"
+            },
+            {
+                "name": "Campus Compass",
+                "desc": "All-in-one student companion unifying interactive campus maps, academic timetables, hostel logistics, and club directories.",
+                "tech": ["next.js", "typescript", "tailwind"],
+                "link": "https://github.com/madhusatyakumarkatta/amritaa-campuscompassfreshers"
             }
         ]
     }
