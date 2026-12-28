@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 {% block full_title %}mavescom{% endblock full_title %}
-{% block header_path %}INDEX{% endblock header_path %}
+{% block header_path %}ARCHIVE{% endblock header_path %}
 {% block head %}
 {{ super() }}
-<script src="/static/foundry-hero.js?v=15" defer></script>
-<script src="/static/visionboard.js?v=2" defer></script>
+<script src="/static/foundry-hero.js?v=16" defer></script>
+<script src="/static/visionboard.js?v=5" defer></script>
 <script src="/static/foundry-banner.js?v=3" defer></script>
 {% endblock head %}
 {% block meta %}
-<meta property="og:title" content="Madhu Satyakumar — Foundry" />
+<meta property="og:title" content="mavescom — Madhu Satyakumar" />
 <meta property="og:url" content="https://github.com/madhusatyakumarkatta" />
 <meta property="og:image" content="/og/web/index.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta property="og:type" content="article" />
 <meta property="og:description" content="Personal workbench, projects, and digital garden of Madhu Satyakumar" />
 <meta property="twitter:description" content="Personal workbench, projects, and digital garden of Madhu Satyakumar" />
-<meta name="twitter:title" content="Madhu Satyakumar — Foundry" />
+<meta name="twitter:title" content="mavescom — Madhu Satyakumar" />
 <meta property="twitter:image" content="/og/web/index.png" />
 {% endblock meta %}
 
@@ -58,17 +58,17 @@
                 </div>
 
                 <div class="flex flex-wrap gap-2 foundry-nowrap">
-                    <a href="/static/pdfs/resume.pdf" target="_blank" class="foundry-btn-accent">
+                    <a href="/static/pdfs/resume.pdf" target="_blank" rel="noopener noreferrer" class="foundry-btn-accent">
                         <span>RESUME PDF</span>
                         <span>↗</span>
                     </a>
                     <a href="/stuff" class="foundry-btn-ghost">
                         <span>EXPLORE PROJECTS</span>
                     </a>
-                    <a href="https://github.com/madhusatyakumarkatta" target="_blank" class="foundry-btn-ghost">
+                    <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="foundry-btn-ghost">
                         <span>GITHUB</span>
                     </a>
-                    <a href="https://linkedin.com/in/madhusatyakumarkatta" target="_blank" class="foundry-btn-ghost">
+                    <a href="https://linkedin.com/in/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="foundry-btn-ghost">
                         <span>LINKEDIN</span>
                     </a>
                 </div>
@@ -77,19 +77,8 @@
             <!-- Right Column: Bayer-Dithered Image Canvas -->
             <div class="min-w-0 flex flex-col foundry-nowrap">
                 <div id="foundry-hero-stage"
-                    class="group relative w-full min-h-[320px] sm:min-h-[380px] lg:min-h-0 lg:flex-1 bg-[#080808] overflow-hidden cursor-grab active:cursor-grabbing select-none">
+                    class="relative w-full min-h-[320px] sm:min-h-[380px] lg:min-h-0 lg:flex-1 bg-[#080808] overflow-hidden cursor-grab active:cursor-grabbing select-none">
                     <canvas id="foundry-hero-canvas" class="block w-full h-full"></canvas>
-                    <input id="foundry-hero-file" type="file" accept="image/*" class="hidden" aria-label="Choose image for Bayer dither canvas" />
-                    <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute top-3 right-3 flex items-center gap-1.5">
-                        <button id="foundry-hero-upload" type="button"
-                            class="px-2 py-1 border border-[#3a3a3a] hover:border-[#ff4d00] hover:text-[#ff4d00] bg-[#080808]/90 rounded-[2.8px] font-mono text-[10px] uppercase tracking-[0.05em] text-[#efefef] cursor-pointer transition">
-                            CHANGE IMG
-                        </button>
-                        <button id="foundry-hero-reset" type="button"
-                            class="hidden px-2 py-1 border border-[#3a3a3a] hover:border-[#ff4d00] hover:text-[#ff4d00] bg-[#080808]/90 rounded-[2.8px] font-mono text-[10px] uppercase tracking-[0.05em] text-[#747474] cursor-pointer transition">
-                            RESET
-                        </button>
-                    </div>
                 </div>
 
                 <div class="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.04em]">
@@ -117,7 +106,7 @@
             <span>NEXT.JS / PYTHON / BIS-IS</span>
         </div>
         <div class="flex items-center gap-2">
-            <a href="https://github.com/mannank77/BYTEMINDS" target="_blank" class="foundry-btn-accent py-1.5 px-3">SOURCE ↗</a>
+            <a href="https://github.com/mannank77/BYTEMINDS" target="_blank" rel="noopener noreferrer" class="foundry-btn-accent py-1.5 px-3">SOURCE ↗</a>
             <a href="/stuff" class="foundry-btn-ghost py-1.5 px-3">EXPLORE</a>
         </div>
     </div>
@@ -155,7 +144,7 @@
             <span>NEXT.JS / TYPESCRIPT / SUPABASE</span>
         </div>
         <div class="flex items-center gap-2">
-            <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank" class="foundry-btn-accent py-1.5 px-3">SOURCE ↗</a>
+            <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank" rel="noopener noreferrer" class="foundry-btn-accent py-1.5 px-3">SOURCE ↗</a>
             <a href="/stuff" class="foundry-btn-ghost py-1.5 px-3">EXPLORE</a>
         </div>
     </div>
@@ -193,7 +182,7 @@
             <span>ANDROID / KOTLIN / EXOPLAYER</span>
         </div>
         <div class="flex items-center gap-2">
-            <a href="https://github.com/madhusatyakumarkatta/kriti" target="_blank" class="foundry-btn-accent py-1.5 px-3">SOURCE ↗</a>
+            <a href="https://github.com/madhusatyakumarkatta/kriti" target="_blank" rel="noopener noreferrer" class="foundry-btn-accent py-1.5 px-3">SOURCE ↗</a>
             <a href="/stuff" class="foundry-btn-ghost py-1.5 px-3">EXPLORE</a>
         </div>
     </div>
@@ -221,11 +210,11 @@
 </section>
 
 <!-- FLEXIBLE VISIONBOARD -->
-<section id="visionboard-section" class="w-full px-5 lg:px-8 py-12 lg:py-16">
+<section id="visionboard-section" data-editable="false" class="w-full px-5 lg:px-8 py-12 lg:py-16">
     <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 foundry-nowrap">
         <div>
             <div class="font-mono text-xs uppercase tracking-[0.04em] text-[#747474]" id="vb-status">
-                05 PINS // FREE MODE
+                05 PINS · 04 THREADS // CURATED ARCHIVE
             </div>
             <h2 class="basement-heading text-[28px] md:text-[32px] leading-none text-[#efefef] mt-1">
                 VISIONBOARD<span class="text-[#ff4d00]">.</span>
@@ -237,40 +226,65 @@
                 class="border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
                 + NOTE
             </button>
-            <button id="vb-add-goal" type="button"
-                class="border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
-                + GOAL
-            </button>
-            <button id="vb-add-quote" type="button"
-                class="border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
-                + QUOTE
-            </button>
-            <button id="vb-add-image" type="button"
-                class="border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
-                + IMAGE
-            </button>
-            <button id="vb-link-toggle" type="button"
-                class="vb-toolbar-btn border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#ff4d00] transition cursor-pointer">
-                + THREAD
-            </button>
-            <input id="vb-image-input" type="file" accept="image/*" class="hidden" aria-label="Pin image to visionboard" />
-            <button id="vb-layout-toggle" type="button"
-                class="hidden lg:inline-flex border border-[#efefef] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
-                [ MODE: FREE ]
-            </button>
-            <button id="vb-reset" type="button"
-                class="border border-[#262626] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#747474] transition cursor-pointer">
-                RESET
-            </button>
+            <div id="vb-edit-tools" class="hidden flex-wrap items-center gap-1.5">
+                <button id="vb-add-goal" type="button"
+                    class="border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
+                    + GOAL
+                </button>
+                <button id="vb-add-quote" type="button"
+                    class="border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
+                    + QUOTE
+                </button>
+                <button id="vb-add-image" type="button"
+                    class="border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
+                    + IMAGE
+                </button>
+                <button id="vb-link-toggle" type="button"
+                    class="vb-toolbar-btn border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#ff4d00] transition cursor-pointer">
+                    + THREAD
+                </button>
+                <input id="vb-image-input" type="file" accept="image/*" class="hidden" aria-label="Pin image to visionboard" />
+                <button id="vb-layout-toggle" type="button"
+                    class="hidden lg:inline-flex border border-[#efefef] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
+                    [ MODE: FREE ]
+                </button>
+                <button id="vb-reset" type="button"
+                    class="border border-[#262626] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#747474] transition cursor-pointer">
+                    RESET
+                </button>
+                <button id="vb-lock" type="button"
+                    class="border border-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#ff4d00] hover:bg-[#ff4d00] hover:text-[#080808] transition cursor-pointer">
+                    LOCK
+                </button>
+            </div>
         </div>
     </div>
 
-    <div id="vb-stage" class="vb-stage mt-6" data-layout="free" aria-label="Interactive visionboard canvas"></div>
+    <form id="vb-note-composer" class="hidden mt-4 border border-[#2a2a2a] bg-[#0e0e0e] rounded-[2.8px] p-3.5 max-w-md foundry-nowrap">
+        <div class="flex items-center justify-between gap-2 mb-2 font-mono text-[11px] uppercase tracking-[0.04em] text-[#747474]">
+            <span>ADD NOTE // DRAFT PIN</span>
+            <button id="vb-composer-close" type="button" aria-label="Close note composer"
+                class="text-[#747474] hover:text-[#ff4d00] cursor-pointer px-1">×</button>
+        </div>
+        <div class="flex items-center gap-2">
+            <input id="vb-note-draft" type="text" autocomplete="off" spellcheck="false"
+                placeholder="WRITE A NOTE..."
+                class="flex-1 min-w-0 bg-[#080808] border border-[#262626] focus:border-[#ff4d00] rounded-[2.8px] px-3 py-1.5 font-mono text-xs text-[#efefef] placeholder:text-[#5c5c5c] outline-none" />
+            <button type="submit"
+                class="border border-[#ff4d00] rounded-[2.8px] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.04em] text-[#ff4d00] hover:bg-[#ff4d00] hover:text-[#080808] transition cursor-pointer shrink-0">
+                ADD
+            </button>
+        </div>
+        <div id="vb-composer-msg" class="hidden mt-2 font-mono text-[11px] uppercase tracking-[0.04em] text-[#747474]"></div>
+    </form>
+
+    <div id="vb-stage" class="vb-stage mt-6" data-layout="free" aria-label="Visionboard canvas"></div>
 
     <div class="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.04em] text-[#747474] foundry-nowrap">
-        <span id="vb-hint">CLICK PINS TO THREAD · CLICK THREAD TO CUT · DRAG HEADERS · ⌟ RESIZE</span>
-        <span>AUTO-SAVED LOCALLY</span>
+        <span id="vb-hint">PINS &amp; THREADS // CURATED SPECIMEN BOARD</span>
+        <span id="vb-storage-label">READ-ONLY ARCHIVE</span>
     </div>
+    <script id="vb-initial-data" type="application/json">{{ vb_data | tojson }}</script>
 </section>
 
 <!-- BASEMENT DATA COLUMNS (3-Column Monolithic Bordered Grid) -->
@@ -283,7 +297,7 @@
                     <div class="font-mono text-xs uppercase tracking-[0.04em] text-[#747474]">GITHUB // @MADHUSATYAKUMARKATTA</div>
                     <h3 class="basement-heading text-2xl lg:text-3xl mt-1">Timeline</h3>
                 </div>
-                <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener"
+                <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer"
                     class="font-mono text-[11px] uppercase tracking-[0.04em] text-[#ff4d00] hover:underline">
                     PROFILE ↗
                 </a>
@@ -297,7 +311,7 @@
                     </div>
                     <div class="pt-7">
                         <p class="foundry-copy !text-[12px]">
-                            SHIPPED UPDATES TO <a href="https://github.com/madhusatyakumarkatta/niriksh" target="_blank" rel="noopener" class="text-[#efefef] underline decoration-[#ff4d00] underline-offset-4 hover:text-[#ff4d00]">NIRIKSH</a> (FORK OF <code>BYTEMINDS</code>, PUSHED DEC 20) &amp; <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank" rel="noopener" class="text-[#efefef] underline decoration-[#ff4d00] underline-offset-4 hover:text-[#ff4d00]">TEMP</a> (PUSHED DEC 26).
+                            SHIPPED UPDATES TO <a href="https://github.com/madhusatyakumarkatta/niriksh" target="_blank" rel="noopener noreferrer" class="text-[#efefef] underline decoration-[#ff4d00] underline-offset-4 hover:text-[#ff4d00]">NIRIKSH</a> (FORK OF <code>BYTEMINDS</code>, PUSHED DEC 20) &amp; <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank" rel="noopener noreferrer" class="text-[#efefef] underline decoration-[#ff4d00] underline-offset-4 hover:text-[#ff4d00]">TEMP</a> (PUSHED DEC 26).
                         </p>
                         <div class="mt-2 font-mono text-xs uppercase tracking-[0.04em] text-[#747474] foundry-nowrap">2026 · TYPESCRIPT</div>
                     </div>
@@ -310,7 +324,7 @@
                     </div>
                     <div class="pt-7">
                         <p class="foundry-copy !text-[12px]">
-                            CREATED <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank" rel="noopener" class="text-[#efefef] underline decoration-[#efefef]/60 underline-offset-4 hover:text-[#ff4d00]">TEMP</a> (BY DOING) ON OCT 22 AND PROFILE REPO <a href="https://github.com/madhusatyakumarkatta/madhusatyakumarkatta" target="_blank" rel="noopener" class="text-[#efefef] underline decoration-[#efefef]/60 underline-offset-4 hover:text-[#ff4d00]">MADHUSATYAKUMARKATTA</a> ON OCT 1.
+                            CREATED <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank" rel="noopener noreferrer" class="text-[#efefef] underline decoration-[#efefef]/60 underline-offset-4 hover:text-[#ff4d00]">TEMP</a> (BY DOING) ON OCT 22 AND PROFILE REPO <a href="https://github.com/madhusatyakumarkatta/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="text-[#efefef] underline decoration-[#efefef]/60 underline-offset-4 hover:text-[#ff4d00]">MADHUSATYAKUMARKATTA</a> ON OCT 1.
                         </p>
                         <div class="mt-2 font-mono text-xs uppercase tracking-[0.04em] text-[#747474] foundry-nowrap">2026-10 · TYPESCRIPT</div>
                     </div>
@@ -323,7 +337,7 @@
                     </div>
                     <div class="pt-7">
                         <p class="foundry-copy !text-[12px]">
-                            CREATED <a href="https://github.com/madhusatyakumarkatta/kriti" target="_blank" rel="noopener" class="text-[#efefef] underline decoration-[#efefef]/60 underline-offset-4 hover:text-[#ff4d00]">KRITI</a> ON SEP 16 (PUSHED DEC 3) AFTER JOINING GITHUB ON JAN 14, 2026.
+                            CREATED <a href="https://github.com/madhusatyakumarkatta/kriti" target="_blank" rel="noopener noreferrer" class="text-[#efefef] underline decoration-[#efefef]/60 underline-offset-4 hover:text-[#ff4d00]">KRITI</a> ON SEP 16 (PUSHED DEC 3) AFTER JOINING GITHUB ON JAN 14, 2026.
                         </p>
                         <div class="mt-2 font-mono text-xs uppercase tracking-[0.04em] text-[#747474] foundry-nowrap">2026-09 · KOTLIN</div>
                     </div>
@@ -380,7 +394,7 @@
             <div class="divide-y divide-[#3a3a3a] grow">
                 <div class="py-4 first:pt-1">
                     <div class="flex items-center justify-between gap-2 foundry-nowrap">
-                        <a href="https://github.com/madhusatyakumarkatta/kriti" target="_blank" class="basement-underlined basement-heading text-lg">
+                        <a href="https://github.com/madhusatyakumarkatta/kriti" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-lg">
                             <span>01 · KRITI</span>
                             <svg width="11" height="11" viewBox="0 0 19 19" fill="none" aria-hidden="true"><path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" /></svg>
                         </a>
@@ -391,7 +405,7 @@
 
                 <div class="py-4">
                     <div class="flex items-center justify-between gap-2 foundry-nowrap">
-                        <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank" class="basement-underlined basement-heading text-lg">
+                        <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-lg">
                             <span>02 · TEMP</span>
                             <svg width="11" height="11" viewBox="0 0 19 19" fill="none" aria-hidden="true"><path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" /></svg>
                         </a>
@@ -402,7 +416,7 @@
 
                 <div class="py-4 last:pb-1">
                     <div class="flex items-center justify-between gap-2 foundry-nowrap">
-                        <a href="https://github.com/madhusatyakumarkatta/niriksh" target="_blank" class="basement-underlined basement-heading text-lg">
+                        <a href="https://github.com/madhusatyakumarkatta/niriksh" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-lg">
                             <span>03 · NIRIKSH</span>
                             <svg width="11" height="11" viewBox="0 0 19 19" fill="none" aria-hidden="true"><path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" /></svg>
                         </a>

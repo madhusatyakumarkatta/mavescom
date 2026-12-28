@@ -4,6 +4,7 @@
         {% block head %}
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta charset="utf-8" />
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
         <script>
             document.documentElement.setAttribute("data-theme", "dark");
         </script>
@@ -23,11 +24,13 @@
             rel="stylesheet"
             type="text/css"
             href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css"
+            crossorigin="anonymous"
         />
         <link
             rel="stylesheet"
             type="text/css"
             href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css"
+            crossorigin="anonymous"
         />
         <script src="/static/explorer.js?v=12" defer></script>
         <script src="/static/cursor.js?v=2" defer></script>
@@ -364,9 +367,9 @@
                     <span>SOCIAL</span>
                 </div>
                 <div class="mt-3 pl-[22px] flex flex-col items-start gap-2.5">
-                    <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener" class="foundry-nav-link">GITHUB</a>
-                    <a href="https://linkedin.com/in/madhusatyakumarkatta" target="_blank" rel="noopener" class="foundry-nav-link">LINKEDIN</a>
-                    <a href="https://www.instagram.com/maaveyyy/" target="_blank" rel="noopener" class="foundry-nav-link">INSTAGRAM</a>
+                    <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="foundry-nav-link">GITHUB</a>
+                    <a href="https://linkedin.com/in/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="foundry-nav-link">LINKEDIN</a>
+                    <a href="https://www.instagram.com/maaveyyy/" target="_blank" rel="noopener noreferrer" class="foundry-nav-link">INSTAGRAM</a>
                     <a href="mailto:kmadhusatyakumar@gmail.com" class="foundry-nav-link">EMAIL</a>
                 </div>
             </div>
@@ -400,7 +403,7 @@
                             <i class="ph ph-list text-base"></i>
                         </button>
                         <a href="/" class="font-mono text-xs uppercase tracking-[0.04em] text-[#747474] hover:text-[#ff4d00] transition truncate">
-                            FOUNDRY // {% block header_path %}INDEX{% endblock header_path %}
+                            <span class="lowercase">mavescom</span> // {% block header_path %}ARCHIVE{% endblock header_path %}
                         </a>
                     </div>
 
@@ -459,7 +462,7 @@
 
                             <ul class="mt-6 flex flex-wrap justify-between gap-4">
                                 <li>
-                                    <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener" class="basement-underlined basement-heading text-sm lg:text-base">
+                                    <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-sm lg:text-base">
                                         <span>GITHUB</span>
                                         <svg width="13" height="13" viewBox="0 0 19 19" fill="none" aria-hidden="true">
                                             <path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" />
@@ -467,7 +470,7 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="https://linkedin.com/in/madhusatyakumarkatta" target="_blank" rel="noopener" class="basement-underlined basement-heading text-sm lg:text-base">
+                                    <a href="https://linkedin.com/in/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-sm lg:text-base">
                                         <span>LINKEDIN</span>
                                         <svg width="13" height="13" viewBox="0 0 19 19" fill="none" aria-hidden="true">
                                             <path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" />
@@ -475,7 +478,7 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="https://www.instagram.com/maaveyyy/" target="_blank" rel="noopener" class="basement-underlined basement-heading text-sm lg:text-base">
+                                    <a href="https://www.instagram.com/maaveyyy/" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-sm lg:text-base">
                                         <span>INSTAGRAM</span>
                                         <svg width="13" height="13" viewBox="0 0 19 19" fill="none" aria-hidden="true">
                                             <path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" />
@@ -494,7 +497,7 @@
                         </div>
 
                         <div class="md:col-span-2 grid grid-cols-2 border-b md:border-b-0 md:border-r border-[#262626] h-11">
-                            <a href="/static/pdfs/resume.pdf" target="_blank"
+                            <a href="/static/pdfs/resume.pdf" target="_blank" rel="noopener noreferrer"
                                 class="flex items-center justify-center border-r border-[#262626] basement-heading text-xs tracking-[0.04em] hover:bg-[#efefef] hover:text-[#121212] transition">
                                 RESUME
                             </a>

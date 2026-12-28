@@ -987,3 +987,24 @@ body {
   border-color: #ff4d00;
   color: #ff4d00;
 }
+
+#visionboard-section[data-editable="false"] .vb-card-head,
+#visionboard-section[data-editable="false"] .vb-pin,
+#visionboard-section[data-editable="false"] .vb-task-check {
+  cursor: default;
+}
+
+#visionboard-section[data-editable="false"] .vb-pin:hover {
+  transform: translateX(-50%);
+  background-color: #ff4d00;
+  box-shadow: 0 0 0 1px #ff4d00;
+}
+
+#visionboard-section[data-editable="false"] .vb-thread-hit {
+  pointer-events: none;
+  cursor: default;
+}
+
+#visionboard-section[data-editable="false"] .vb-thread-group:hover .vb-thread-line {
+  stroke-width: 1.6px;
+}

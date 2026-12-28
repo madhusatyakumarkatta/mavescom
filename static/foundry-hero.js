@@ -10,9 +10,6 @@
     function initFoundryHero() {
         const container = document.getElementById("foundry-hero-stage");
         const canvas = document.getElementById("foundry-hero-canvas");
-        const fileInput = document.getElementById("foundry-hero-file");
-        const uploadBtn = document.getElementById("foundry-hero-upload");
-        const resetBtn = document.getElementById("foundry-hero-reset");
         if (!container || !canvas) return;
 
         const DEFAULT_SRC = "/static/images/portrait.jpg";
@@ -38,7 +35,6 @@
 
         let sourceImg = null;
         let imgReady = false;
-        let customObjectUrl = null;
 
         const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -150,27 +146,15 @@
 
         glState = setupWebGL();
 
-        function loadImageSrc(src, isCustom) {
+        function loadImageSrc(src) {
             const img = new Image();
             img.onload = () => {
                 sourceImg = img;
                 imgReady = true;
-                if (resetBtn) {
-                    resetBtn.classList.toggle("hidden", !isCustom);
-                }
                 renderImageToOffscreen();
                 drawOutput();
             };
             img.src = src;
-        }
-
-        function handleFile(file) {
-            if (!file || !file.type.startsWith("image/")) return;
-            if (customObjectUrl) {
-                URL.revokeObjectURL(customObjectUrl);
-            }
-            customObjectUrl = URL.createObjectURL(file);
-            loadImageSrc(customObjectUrl, true);
         }
 
         function resize() {
@@ -338,43 +322,6 @@
             }
         });
 
-        // Drag-and-drop or file picker to swap image into the Bayer canvas
-        container.addEventListener("dragover", (e) => {
-            e.preventDefault();
-            container.classList.add("ring-1", "ring-[#ff4d00]");
-        });
-
-        container.addEventListener("dragleave", () => {
-            container.classList.remove("ring-1", "ring-[#ff4d00]");
-        });
-
-        container.addEventListener("drop", (e) => {
-            e.preventDefault();
-            container.classList.remove("ring-1", "ring-[#ff4d00]");
-            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-            handleFile(file);
-        });
-
-        if (uploadBtn && fileInput) {
-            uploadBtn.addEventListener("click", () => fileInput.click());
-            fileInput.addEventListener("change", () => {
-                if (fileInput.files && fileInput.files[0]) {
-                    handleFile(fileInput.files[0]);
-                }
-            });
-        }
-
-        if (resetBtn) {
-            resetBtn.addEventListener("click", () => {
-                if (customObjectUrl) {
-                    URL.revokeObjectURL(customObjectUrl);
-                    customObjectUrl = null;
-                }
-                if (fileInput) fileInput.value = "";
-                loadImageSrc(DEFAULT_SRC, false);
-            });
-        }
-
         window.addEventListener("resize", () => {
             resize();
             drawOutput();
@@ -382,7 +329,7 @@
 
         resize();
         drawOutput();
-        loadImageSrc(DEFAULT_SRC, false);
+        loadImageSrc(DEFAULT_SRC);
     }
 
     if (document.readyState === "loading") {
