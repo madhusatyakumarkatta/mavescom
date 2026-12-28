@@ -171,6 +171,8 @@
         let pointerStageX = 0;
         let pointerStageY = 0;
         let persistTimer = null;
+        let hasLocalEdits = false;
+        let syncStatusText = "";
 
         // Persistent SVG layer for threads
         const svgNS = "http://www.w3.org/2000/svg";
@@ -179,20 +181,61 @@
         svgLayer.setAttribute("class", "vb-threads");
         svgLayer.setAttribute("aria-hidden", "true");
 
-        function persistToServer() {
+        async function persistToServer() {
             if (!isEditable) return;
-            fetch("/api/visionboard", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-VB-Unlock": unlockSecret
-                },
-                body: JSON.stringify(state)
-            }).catch(() => {});
+            syncStatusText = "UNLOCKED // SAVING LIVE...";
+            if (storageLabel) storageLabel.textContent = syncStatusText;
+            try {
+                const res = await fetch("/api/visionboard", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-VB-Unlock": unlockSecret
+                    },
+                    body: JSON.stringify(state)
+                });
+                if (!res.ok) {
+                    let msg = `SAVE ERROR (${res.status})`;
+                    try {
+                        const errJson = await res.json();
+                        if (errJson && errJson.error) msg = errJson.error.toUpperCase();
+                    } catch {}
+                    syncStatusText = msg;
+                    if (storageLabel) storageLabel.textContent = syncStatusText;
+                    return;
+                }
+                syncStatusText = "UNLOCKED // SAVED LIVE";
+                if (storageLabel && isEditable) {
+                    storageLabel.textContent = syncStatusText;
+                }
+            } catch {
+                syncStatusText = "SAVE FAILED // NETWORK ERROR";
+                if (storageLabel && isEditable) {
+                    storageLabel.textContent = syncStatusText;
+                }
+            }
+        }
+
+        async function loadLiveBoard() {
+            try {
+                const res = await fetch("/api/visionboard", { cache: "no-store" });
+                if (!res.ok) return;
+                const remote = await res.json();
+                if (!remote || !Array.isArray(remote.cards) || remote.cards.length === 0) return;
+                if (!Array.isArray(remote.threads)) remote.threads = [];
+                if (hasLocalEdits) return;
+                if (JSON.stringify(remote) !== JSON.stringify(state)) {
+                    state = remote;
+                    topZ = state.cards.reduce((m, c) => Math.max(m, c.z || 1), 5);
+                    render();
+                }
+            } catch {}
         }
 
         function saveState(immediate) {
             if (!isEditable) return;
+            hasLocalEdits = true;
             updateStatus();
             clearTimeout(persistTimer);
             if (immediate) {
@@ -212,7 +255,7 @@
             }
             if (storageLabel) {
                 storageLabel.textContent = isEditable
-                    ? "UNLOCKED // SAVED TO VISIONBOARD.JSON"
+                    ? (syncStatusText || "UNLOCKED // LIVE EDIT MODE")
                     : "READ-ONLY ARCHIVE";
             }
             if (!isEditable) {
@@ -402,6 +445,7 @@
             card.tone = tones[(tones.indexOf(card.tone || "dark") + 1) % tones.length];
             saveState();
             render();
+        loadLiveBoard();
         }
 
         function cycleSpan(card) {
@@ -415,6 +459,7 @@
             }
             saveState();
             render();
+        loadLiveBoard();
         }
 
         function removeCard(id) {
@@ -426,6 +471,7 @@
             }
             saveState();
             render();
+        loadLiveBoard();
         }
 
         function createCardEl(card) {
@@ -577,6 +623,7 @@
                             task.done = !task.done;
                             saveState(true);
                             render();
+        loadLiveBoard();
                         });
                     }
 
@@ -604,6 +651,7 @@
                             tasks.splice(idx, 1);
                             saveState(true);
                             render();
+        loadLiveBoard();
                         });
                         row.append(rm);
                     }
@@ -622,6 +670,7 @@
                         tasks.push({ text: "NEW MILESTONE", done: false });
                         saveState(true);
                         render();
+        loadLiveBoard();
                     });
                     bodyWrap.append(addItemBtn);
                 }
@@ -815,6 +864,7 @@
             }
             saveState();
             render();
+        loadLiveBoard();
         }
 
         function compressImageFile(file, cb) {
@@ -859,6 +909,7 @@
                 editTools.classList.add("flex");
             }
             render();
+        loadLiveBoard();
         }
 
         function lockEditing() {
@@ -876,6 +927,7 @@
                 editTools.classList.remove("flex");
             }
             render();
+        loadLiveBoard();
         }
 
         stage.addEventListener("pointermove", (e) => {
@@ -947,6 +999,7 @@
                 state.layout = state.layout === "free" ? "grid" : "free";
                 saveState(true);
                 render();
+        loadLiveBoard();
             });
         }
 
@@ -1015,6 +1068,7 @@
                 linkingFrom = null;
                 saveState(true);
                 render();
+        loadLiveBoard();
             });
         }
 
@@ -1053,6 +1107,7 @@
         });
 
         render();
+        loadLiveBoard();
     }
 
     if (document.readyState === "loading") {
