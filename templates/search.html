@@ -21,16 +21,17 @@
 <div class="w-full">
     <h1 class="text-2xl font-bold mb-6">Search</h1>
     
-    <form action="/search" method="get" class="mb-4">
+    <form id="search-form" action="/search" method="get" class="mb-6">
         <div class="flex gap-2">
             <input id="search-input" type="text" name="q" value="{{ query | default(value='') }}"
-                class="flex-grow p-2 border-[1px] w-5/6 focus:outline-none outline-none border-neutral-300 dark:border-neutral-600"
-                placeholder="rust...">
-            <button type="submit"
-                class="bg-black cursor-pointer flex justify-center items-center w-1/6 text-white dark:text-neutral-950 p-2 dark:bg-neutral-100 text-n">
-                <span class="lg:block hidden text-sm font-mono">Search</span>
-                <span class="lg:hidden block">
-                    <i class="search-toggle ph mt-2 ph-magnifying-glass cursor-pointer text-xl"></i>
+                autocomplete="off"
+                class="flex-grow px-3 py-2 border-[1px] focus:outline-none outline-none bg-[#eceef2]/70 dark:bg-[#1c1f24] text-[#181a1f] dark:text-[#f1f3f5] placeholder:text-[#6b7280] border-[#c4c9d2] dark:border-[#2a2d34] focus:border-[#6b7280] dark:focus:border-[#6b7280]"
+                placeholder="Search posts, notes, projects...">
+            <button type="submit" aria-label="Search"
+                class="bg-[#181a1f] dark:bg-[#e5e7eb] text-[#f5f7fa] dark:text-[#16181c] hover:opacity-90 transition cursor-pointer flex justify-center items-center px-4 py-2 shrink-0">
+                <span class="sm:block hidden text-sm font-mono">Search</span>
+                <span class="sm:hidden flex items-center justify-center">
+                    <i class="ph ph-magnifying-glass text-lg"></i>
                 </span>
             </button>
         </div>
@@ -40,97 +41,235 @@
     {% if has_query %}
         {% if results and results | length > 0 %}
             <div class="my-4">
-                <p class="text-neutral-600 dark:text-neutral-400 mb-4">Found results in {{ results | length }} page{% if results | length != 1 %}s{% endif %} for "{{ query }}"</p>
+                <p class="text-[#4b5563] dark:text-[#9ca3af] mb-4">Found results in {{ results | length }} item{% if results | length != 1 %}s{% endif %} for "{{ query }}"</p>
                 
                 {% for item in results %}
                 <div class="mb-6">
-                    <h3 class="font-semibold text-normal mb-2">
-                        <a href="/{{ item.url }}">{{ item.title }}</a>
+                    <h3 class="font-semibold text-normal mb-2 flex items-center gap-2">
+                        <a href="{{ item.url }}" class="link">{{ item.title }}</a>
+                        {% if item.kind %}
+                        <span class="font-mono text-[11px] px-1.5 py-0.5 bg-[#d5d9e0] dark:bg-[#25282f] text-[#4b5563] dark:text-[#9ca3af]">{{ item.kind }}</span>
+                        {% endif %}
                     </h3>
                     
                     {% for context in item.contexts %}
-                    <a href="/{{ context.url }}" class="mt-2 p-2 border-[1px] hover:bg-neutral-100 block dark:hover:bg-neutral-800 border-neutral-400 dark:border-neutral-600 mb-2">
-                        <p class="whitespace-pre-line text-sm text-neutral-700 dark:text-neutral-300">{{ context.context }}</p>
+                    <a href="{{ context.url }}" class="mt-2 p-3 border-[1px] bg-[#eceef2]/50 dark:bg-[#1c1f24]/60 hover:border-[#9ca3af] dark:hover:border-[#4b5563] block border-[#c4c9d2] dark:border-[#2a2d34] mb-2 transition">
+                        <p class="whitespace-pre-line text-sm text-[#4b5563] dark:text-[#c7ccd4]">{{ context.context }}</p>
                     </a>
                     {% endfor %}
                 </div>
                 {% endfor %}
             </div>
         {% else %}
-            <div class="p-4 bg-neutral-200 text-sm font-mono text-neutral-600 dark:text-neutral-400 dark:bg-neutral-800 my-4">
+            <div class="p-4 border border-[#c4c9d2] dark:border-[#2a2d34] bg-[#eceef2]/60 dark:bg-[#1c1f24]/70 text-sm font-mono text-[#4b5563] dark:text-[#9ca3af] my-4">
                 <p>No results found for "{{ query }}".</p>
             </div>
         {% endif %}
     {% else %}
-        <div class="p-4 bg-neutral-200 text-sm font-mono text-neutral-600 my-4 dark:text-neutral-400 dark:bg-neutral-800">
+        <div class="p-4 border border-[#c4c9d2] dark:border-[#2a2d34] bg-[#eceef2]/60 dark:bg-[#1c1f24]/70 text-sm font-mono text-[#4b5563] dark:text-[#9ca3af] my-4">
             <p>Enter a search term above to find content on this site.</p>
         </div>
     {% endif %}
     </div>
 </div>
 <script>
-    (async function () {
-        const query = new URLSearchParams(window.location.search).get("q")?.trim();
-        if (!query) return;
-
+    (function () {
+        const form = document.getElementById("search-form");
         const input = document.getElementById("search-input");
         const container = document.getElementById("search-results");
-        input.value = query;
-        container.replaceChildren();
+        if (!form || !input || !container) return;
 
-        const response = await fetch("/search-index.json");
-        const documents = await response.json();
-        const lowerQuery = query.toLowerCase();
-        const results = documents
-            .map((document) => {
-                const lowerContent = document.content.toLowerCase();
-                const index = lowerContent.indexOf(lowerQuery);
-                if (index === -1) return null;
-                const start = Math.max(0, index - 80);
-                const end = Math.min(document.content.length, index + query.length + 120);
-                return {
-                    title: document.title,
-                    url: document.url,
-                    context: document.content.slice(start, end).trim(),
-                };
-            })
-            .filter(Boolean);
+        let cachedDocs = null;
 
-        if (results.length === 0) {
-            const empty = document.createElement("div");
-            empty.className = "p-4 bg-neutral-200 text-sm font-mono text-neutral-600 dark:text-neutral-400 dark:bg-neutral-800 my-4";
-            empty.textContent = `No results found for "${query}".`;
-            container.appendChild(empty);
-            return;
+        async function loadIndex() {
+            if (cachedDocs) return cachedDocs;
+            const response = await fetch("/search-index.json");
+            if (!response.ok) {
+                throw new Error("Search index unavailable");
+            }
+            cachedDocs = await response.json();
+            return cachedDocs;
         }
 
-        const count = document.createElement("p");
-        count.className = "text-neutral-600 dark:text-neutral-400 mb-4";
-        count.textContent = `Found results in ${results.length} page${results.length === 1 ? "" : "s"} for "${query}"`;
-        container.appendChild(count);
+        function normalizeUrl(url) {
+            if (!url) return "/";
+            if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/")) {
+                return url;
+            }
+            return "/" + url;
+        }
 
-        for (const result of results) {
-            const item = document.createElement("div");
-            item.className = "mb-6";
+        function appendHighlightedText(parent, text, tokens) {
+            const escaped = tokens
+                .filter(Boolean)
+                .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+            if (escaped.length === 0) {
+                parent.textContent = text;
+                return;
+            }
+            const regex = new RegExp(`(${escaped.join("|")})`, "gi");
+            let lastIndex = 0;
+            let match;
+            while ((match = regex.exec(text)) !== null) {
+                if (match.index > lastIndex) {
+                    parent.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+                }
+                const mark = document.createElement("mark");
+                mark.className = "bg-[#cfc7e2] dark:bg-[#2e2940] text-[#1e1b2e] dark:text-[#f5f3ff] px-0.5 rounded-xs";
+                mark.textContent = match[0];
+                parent.appendChild(mark);
+                lastIndex = regex.lastIndex;
+            }
+            if (lastIndex < text.length) {
+                parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+            }
+        }
 
-            const title = document.createElement("h3");
-            title.className = "font-semibold text-normal mb-2";
-            const titleLink = document.createElement("a");
-            titleLink.href = `/${result.url}`;
-            titleLink.textContent = result.title;
-            title.appendChild(titleLink);
+        function renderMessage(text) {
+            container.replaceChildren();
+            const box = document.createElement("div");
+            box.className = "p-4 border border-[#c4c9d2] dark:border-[#2a2d34] bg-[#eceef2]/60 dark:bg-[#1c1f24]/70 text-sm font-mono text-[#4b5563] dark:text-[#9ca3af] my-4";
+            const p = document.createElement("p");
+            p.textContent = text;
+            box.appendChild(p);
+            container.appendChild(box);
+        }
 
-            const contextLink = document.createElement("a");
-            contextLink.href = `/${result.url}`;
-            contextLink.className = "mt-2 p-2 border-[1px] hover:bg-neutral-100 block dark:hover:bg-neutral-800 border-neutral-400 dark:border-neutral-600 mb-2";
-            const context = document.createElement("p");
-            context.className = "whitespace-pre-line text-sm text-neutral-700 dark:text-neutral-300";
-            context.textContent = result.context;
-            contextLink.appendChild(context);
+        function searchDocs(docs, rawQuery) {
+            const query = rawQuery.trim();
+            if (!query) return [];
+            const lowerQuery = query.toLowerCase();
+            const tokens = lowerQuery.split(/\s+/).filter(Boolean);
 
-            item.appendChild(title);
-            item.appendChild(contextLink);
-            container.appendChild(item);
+            return docs
+                .map((doc) => {
+                    const title = doc.title || "";
+                    const content = doc.content || "";
+                    const lowerTitle = title.toLowerCase();
+                    const lowerContent = content.toLowerCase();
+                    const combined = `${lowerTitle} ${lowerContent}`;
+
+                    const titleIdx = lowerTitle.indexOf(lowerQuery);
+                    const bodyIdx = lowerContent.indexOf(lowerQuery);
+                    const allTokensMatch = tokens.every((tok) => combined.includes(tok));
+                    if (titleIdx === -1 && bodyIdx === -1 && !allTokensMatch) {
+                        return null;
+                    }
+
+                    const score = (titleIdx !== -1 ? 100 : 0) + (bodyIdx !== -1 ? 50 : 0);
+                    let anchorIdx = bodyIdx;
+                    if (anchorIdx === -1 && tokens.length > 0) {
+                        const hits = tokens.map((tok) => lowerContent.indexOf(tok)).filter((i) => i !== -1);
+                        anchorIdx = hits.length > 0 ? Math.min(...hits) : 0;
+                    }
+
+                    const start = Math.max(0, anchorIdx - 80);
+                    const end = Math.min(content.length, anchorIdx + Math.max(query.length, 20) + 120);
+                    let snippet = content.slice(start, end).trim();
+                    if (start > 0) snippet = "..." + snippet;
+                    if (end < content.length) snippet = snippet + "...";
+
+                    return {
+                        score,
+                        title,
+                        url: normalizeUrl(doc.url),
+                        kind: doc.kind || "article",
+                        context: snippet,
+                        tokens: [query, ...tokens],
+                    };
+                })
+                .filter(Boolean)
+                .sort((a, b) => b.score - a.score);
+        }
+
+        async function executeSearch(rawQuery, syncUrl) {
+            const query = rawQuery.trim();
+            if (syncUrl) {
+                const nextUrl = query ? `/search?q=${encodeURIComponent(query)}` : "/search";
+                window.history.replaceState(null, "", nextUrl);
+            }
+
+            if (!query) {
+                renderMessage("Enter a search term above to find content on this site.");
+                return;
+            }
+
+            let docs;
+            try {
+                docs = await loadIndex();
+            } catch (err) {
+                renderMessage("Search index is unavailable right now.");
+                return;
+            }
+
+            const results = searchDocs(docs, query);
+            if (results.length === 0) {
+                renderMessage(`No results found for "${query}".`);
+                return;
+            }
+
+            container.replaceChildren();
+            const wrap = document.createElement("div");
+            wrap.className = "my-4";
+
+            const count = document.createElement("p");
+            count.className = "text-[#4b5563] dark:text-[#9ca3af] mb-4";
+            count.textContent = `Found results in ${results.length} item${results.length === 1 ? "" : "s"} for "${query}"`;
+            wrap.appendChild(count);
+
+            for (const result of results) {
+                const item = document.createElement("div");
+                item.className = "mb-6";
+
+                const title = document.createElement("h3");
+                title.className = "font-semibold text-normal mb-2 flex items-center gap-2";
+                const titleLink = document.createElement("a");
+                titleLink.href = result.url;
+                titleLink.className = "link";
+                appendHighlightedText(titleLink, result.title, result.tokens);
+                title.appendChild(titleLink);
+
+                if (result.kind) {
+                    const badge = document.createElement("span");
+                    badge.className = "font-mono text-[11px] px-1.5 py-0.5 bg-[#d5d9e0] dark:bg-[#25282f] text-[#4b5563] dark:text-[#9ca3af]";
+                    badge.textContent = result.kind;
+                    title.appendChild(badge);
+                }
+
+                const contextLink = document.createElement("a");
+                contextLink.href = result.url;
+                contextLink.className = "mt-2 p-3 border-[1px] bg-[#eceef2]/50 dark:bg-[#1c1f24]/60 hover:border-[#9ca3af] dark:hover:border-[#4b5563] block border-[#c4c9d2] dark:border-[#2a2d34] mb-2 transition";
+                const context = document.createElement("p");
+                context.className = "whitespace-pre-line text-sm text-[#4b5563] dark:text-[#c7ccd4]";
+                appendHighlightedText(context, result.context, result.tokens);
+                contextLink.appendChild(context);
+
+                item.appendChild(title);
+                item.appendChild(contextLink);
+                wrap.appendChild(item);
+            }
+            container.appendChild(wrap);
+        }
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            executeSearch(input.value, true);
+        });
+
+        let debounceTimer = null;
+        input.addEventListener("input", function () {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                executeSearch(input.value, true);
+            }, 120);
+        });
+
+        const initialQuery = new URLSearchParams(window.location.search).get("q");
+        if (initialQuery && initialQuery.trim()) {
+            input.value = initialQuery.trim();
+            executeSearch(initialQuery, false);
+        } else if (!input.value) {
+            input.focus();
         }
     })();
 </script>

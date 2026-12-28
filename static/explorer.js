@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (themeToggleBtn) {
             const htmlElement = document.documentElement;
             
-            const savedTheme = localStorage.getItem('theme') || 'light';
+            const savedTheme = localStorage.getItem('theme') || 'dark';
             htmlElement.setAttribute('data-theme', savedTheme);
             updateThemeUI(savedTheme, themeToggleBtn);
             
@@ -89,12 +89,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     
     function expandToCurrentFile() {
-        const currentPath = window.location.pathname;
+        const currentPath = decodeURIComponent(window.location.pathname).replace(/\/+$/, '') || '/';
         const fileLinks = document.querySelectorAll('.file-link');
         
         const activeFileLink = Array.from(fileLinks).find(link => {
-            const href = link.getAttribute('href');
-            return href === currentPath || (href.endsWith('/') && currentPath === href.slice(0, -1));
+            const href = decodeURIComponent(link.getAttribute('href') || '').replace(/\/+$/, '') || '/';
+            return href === currentPath;
         });
         
         if (activeFileLink) {

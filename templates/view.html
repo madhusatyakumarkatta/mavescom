@@ -4,7 +4,7 @@
     {{ super() }}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 {% endblock head %}
 {% block meta %}
     <meta property="og:title" content="{{title}} | Madhu Satyakumar" />
@@ -16,25 +16,30 @@
     <meta name="twitter:image" content="/og/content/{{file_path}}.png">
 {% endblock meta %}
 {% block content %}
-    <h1 class="text-2xl md:text-3xl font-bold mb-4">{{title}}</h1>
+    <h1 class="text-2xl md:text-[32px] font-bold tracking-tight leading-tight mb-2 text-neutral-900 dark:text-neutral-50">{{title}}</h1>
+    {% if date or author %}
+    <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-neutral-500 dark:text-neutral-400 mb-6 pb-4 border-b border-neutral-300/70 dark:border-neutral-800">
+        {% if date %}<span>{{ date }}</span>{% endif %}
+        {% if date and author %}<span>·</span>{% endif %}
+        {% if author %}<span>By {{ author }}</span>{% endif %}
+    </div>
+    {% endif %}
     <article>
         {% if draft %}
-            <div class="draft-notice p-4 border-amber-500 border-[1px] bg-amber-300/30 dark:bg-amber-900/30">⚠️ This is a draft post. Read at your own risk!</div>
+            <div class="draft-notice p-4 mb-5 border-amber-500 border-[1px] bg-amber-300/30 dark:bg-amber-900/30 text-sm">⚠️ This is a draft post. Read at your own risk!</div>
         {% endif %}
         <div class="markdown-content">
         {{ content | safe }}
         </div>
-        {% if date %}<div class="date text-right mt-4 text-sm">{{ date }}</div>{% endif %}
-        {% if author %}<div class="author text-right">By {{ author }}</div>{% endif %}
     </article>
     {% if headings %}
     <div class="timeline-container">
         <div class="timeline-items flex flex-col items-end">
             {% for heading in headings %}
-                <div class="timeline-item " data-section="{{ heading.2 }}">
-                    <a href="#{{ heading.2 }}" class="timeline-link">
+                <div class="timeline-item" data-section="{{ heading.slug }}">
+                    <a href="#{{ heading.slug }}" class="timeline-link">
                         <div class="timeline-dot dark:bg-neutral-600 bg-neutral-400"></div>
-                        <span class="timeline-text text-sm">{{ heading.1 }}</span>
+                        <span class="timeline-text text-sm">{{ heading.title }}</span>
                     </a>
                 </div>
             {% endfor %}
@@ -78,9 +83,13 @@
         }
 
         .timeline-item.active .timeline-dot {
-            background-color:oklch(0.769 0.188 70.08); 
+            background-color: #374151; 
             width: 50px;
             border-radius: 2px;
+        }
+
+        html[data-theme="dark"] .timeline-item.active .timeline-dot {
+            background-color: #e5e7eb;
         }
 
         .timeline-text {
@@ -105,45 +114,35 @@
     </style>
 
     <script>
-        function copyCode(button) {
-            const codeBlock = button.closest('.code-block').querySelector('code');
-            const codeLines = codeBlock.querySelectorAll('.code-line');
-            const codeText = Array.from(codeLines)
-                .map(line => line.innerText)
-                .join('\n');
-            navigator.clipboard.writeText(codeText).then(() => {
-            }).catch((err) => {
-            });
-        }
-
-        // Timeline scroll functionality
         const timelineItems = document.querySelectorAll('.timeline-item');
         const sectionIds = Array.from(timelineItems).map(item => item.getAttribute('data-section'));
-        const sections = sectionIds.map(id => document.getElementById(id));
+        const sections = sectionIds.map(id => id ? document.getElementById(id) : null).filter(Boolean);
 
         function getElementTop(element) {
             let top = 0;
-            do {
+            while (element) {
                 top += element.offsetTop || 0;
                 element = element.offsetParent;
-            } while (element);
+            }
             return top;
         }
 
         function getActiveSection() {
+            if (sections.length === 0) return null;
             const scrollPosition = window.scrollY;
             for (let i = 0; i < sections.length; i++) {
                 const section = sections[i];
                 const sectionTop = getElementTop(section);
-                if (sectionTop > scrollPosition + 100) { // Offset to trigger before section reaches top
+                if (sectionTop > scrollPosition + 100) {
                     return i === 0 ? sections[0] : sections[i - 1];
                 }
             }
-            return sections[sections.length - 1]; // Default to last section if scrolled past all
+            return sections[sections.length - 1];
         }
 
         function updateActiveTimelineItem() {
             const activeSection = getActiveSection();
+            if (!activeSection) return;
             const activeId = activeSection.id;
             timelineItems.forEach(item => {
                 if (item.getAttribute('data-section') === activeId) {
@@ -154,20 +153,23 @@
             });
         }
 
-        window.addEventListener('scroll', updateActiveTimelineItem);
-        updateActiveTimelineItem();
-        
-        document.addEventListener("DOMContentLoaded", function() {
-            renderMathInElement(document.body, {
-            delimiters: [
-                {left: "$$", right: "$$", display: true},
-                {left: "$", right: "$", display: false},
-                {left: "\\(", right: "\\)", display: false},
-                {left: "\\[", right: "\\]", display: true}
-            ],
-            throwOnError: false
-            });
-        });
+        if (sections.length > 0) {
+            window.addEventListener('scroll', updateActiveTimelineItem, { passive: true });
+            updateActiveTimelineItem();
+        }
 
+        window.addEventListener('load', function() {
+            if (typeof window.renderMathInElement === 'function' && !document.querySelector('#content .katex')) {
+                window.renderMathInElement(document.getElementById('content') || document.body, {
+                    delimiters: [
+                        {left: "$$", right: "$$", display: true},
+                        {left: "$", right: "$", display: false},
+                        {left: "\\(", right: "\\)", display: false},
+                        {left: "\\[", right: "\\]", display: true}
+                    ],
+                    throwOnError: false
+                });
+            }
+        });
     </script>
 {% endblock content %}

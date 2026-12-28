@@ -1,3 +1,4 @@
+import json
 import os
 import shutil
 from pathlib import Path
@@ -7,6 +8,7 @@ from dev_server import (
     STATIC_DIR,
     jinja_env,
     build_file_tree,
+    build_search_index,
     PROJECTS_DATA,
     extract_frontmatter,
     parse_markdown
@@ -18,8 +20,13 @@ def build():
         shutil.rmtree(dist, ignore_errors=True)
     dist.mkdir(parents=True, exist_ok=True)
 
-    # 1. Copy static files
-    shutil.copytree(STATIC_DIR, dist / "static", dirs_exist_ok=True)
+    # 1. Copy static files (ignoring desktop.ini and dotfiles)
+    shutil.copytree(
+        STATIC_DIR,
+        dist / "static",
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns("desktop.ini", ".*"),
+    )
 
     # 2. Build file tree
     tree = build_file_tree(CONTENT_DIR)
@@ -34,11 +41,12 @@ def build():
     projects_tpl = jinja_env.get_template("projects.html")
     (stuff_dir / "index.html").write_text(projects_tpl.render(file_tree=tree, path="/stuff", projects=PROJECTS_DATA), encoding="utf-8")
 
-    # 5. Render /search
+    # 5. Render /search and /search-index.json
     search_dir = dist / "search"
     search_dir.mkdir(parents=True, exist_ok=True)
     search_tpl = jinja_env.get_template("search.html")
     (search_dir / "index.html").write_text(search_tpl.render(file_tree=tree, path="/search", query=""), encoding="utf-8")
+    (dist / "search-index.json").write_text(json.dumps(build_search_index(CONTENT_DIR)), encoding="utf-8")
 
     # 6. Render 404
     not_found_tpl = jinja_env.get_template("404.html")

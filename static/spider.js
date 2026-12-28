@@ -1,28 +1,5 @@
 (function () {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    // Still allow manual use, just don't force auto-motion; spider starts still anyway.
-  }
-
-  const FILLER_WORDS = new Set([
-    'a', 'an', 'the', 'and', 'or', 'but', 'nor', 'so', 'yet', 'for',
-    'of', 'in', 'on', 'at', 'to', 'by', 'as', 'from', 'with', 'into', 'onto',
-    'upon', 'over', 'under', 'above', 'below', 'between', 'among', 'through',
-    'during', 'before', 'after', 'around', 'about', 'against', 'within', 'without',
-    'across', 'along', 'behind', 'beyond', 'near', 'per', 'via', 'vs',
-    'is', 'am', 'are', 'was', 'were', 'be', 'been', 'being',
-    'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'shall', 'should',
-    'can', 'could', 'may', 'might', 'must',
-    'i', 'me', 'my', 'we', 'us', 'our', 'ours', 'you', 'your', 'yours',
-    'he', 'him', 'his', 'she', 'her', 'hers', 'it', 'its', 'they', 'them', 'their', 'theirs',
-    'this', 'that', 'these', 'those', 'which', 'who', 'whom', 'whose', 'what', 'where', 'when', 'why', 'how',
-    'such', 'all', 'each', 'every', 'both', 'few', 'more', 'most', 'other', 'some', 'no', 'not', 'only',
-    'own', 'same', 'than', 'too', 'very', 'just', 'also', 'even', 'still',
-    'however', 'thus', 'therefore', 'hence', 'moreover', 'furthermore', 'meanwhile',
-    'instead', 'nevertheless', 'nonetheless', 'otherwise', 'accordingly', 'consequently',
-    'while', 'whereas', 'although', 'though', 'because', 'since', 'unless', 'until', 'if', 'then',
-    'there', 'here', 'well', 'either', 'neither', 'whether', 'ie', 'eg', 'et', 'al', 'etc'
-  ]);
 
   const NUMBER_RE = /^~?\d+(?:[.,]\d+)?$/;
   const SEPARATE_METRIC_RE = /^(?:bleu|accuracy|f1|params|parameters|gpus?|days?|hours?|%|x|×)$/i;
@@ -58,39 +35,8 @@
     };
   }
 
-  function fnv1a32(str) {
-    let h = 0x811c9dc5;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 0x01000193);
-    }
-    return h >>> 0;
-  }
-
-  function rand01(seed, wordIndex, salt) {
-    let h =
-      (seed ^
-        Math.imul((wordIndex + 1) | 0, 0x9e3779b1) ^
-        Math.imul((salt + 1) | 0, 0x85ebca6b)) >>>
-      0;
-    h ^= h >>> 16;
-    h = Math.imul(h, 0x85ebca6b) >>> 0;
-    h ^= h >>> 13;
-    h = Math.imul(h, 0xc2b2ae35) >>> 0;
-    h ^= h >>> 16;
-    return (h >>> 0) / 4294967296;
-  }
-
   function stripPunctuation(raw) {
     return raw.replace(/^[^\p{L}\p{N}%×]+|[^\p{L}\p{N}%×]+$/gu, '');
-  }
-
-  function isMeaningfulWord(raw) {
-    const stripped = stripPunctuation(raw);
-    if (!stripped) return false;
-    if (!/[\p{L}\p{N}]/u.test(stripped)) return false;
-    if (/^\p{L}$/u.test(stripped)) return false;
-    return !FILLER_WORDS.has(stripped.toLowerCase());
   }
 
   // ---- Spider Physics & Rendering ----
@@ -163,8 +109,8 @@
 
     setLineHeight(lh) {
       this.lineHeight = lh;
-      this.L = lh * 0.85;
-      this.R = 3.25 * this.L;
+      this.L = lh * 0.52;
+      this.R = 2.95 * this.L;
       this.thigh = 0.7 * this.R;
       this.shin = 0.66 * this.R;
       this.fullLength = this.thigh + this.shin;
@@ -419,18 +365,7 @@
       const abdCenter = this.localToWorld(-0.86 * this.L, 0);
       const headCenter = this.localToWorld(0.16 * this.L, 0);
 
-      // 1. Gossamer silk thread from top of viewport to abdomen
-      const silkTopY = scrollY;
-      const midX = lerp(this.silkAnchorX, abdCenter.x, 0.5);
-      const midY = lerp(silkTopY, abdCenter.y, 0.6);
-      ctx.beginPath();
-      ctx.moveTo(this.silkAnchorX, silkTopY);
-      ctx.quadraticCurveTo(midX, midY, abdCenter.x, abdCenter.y);
-      ctx.strokeStyle = isDark ? 'rgba(186, 230, 253, 0.35)' : 'rgba(14, 116, 144, 0.28)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      // 2. Ice-glass web lines
+      // 1. Smoked-glass web lines
       ctx.beginPath();
       for (const leg of this.legs) {
         ctx.moveTo(this.x, this.y);
@@ -444,37 +379,37 @@
         ctx.moveTo(this.legs[i].knee.x, this.legs[i].knee.y);
         ctx.lineTo(this.legs[i + 1].knee.x, this.legs[i + 1].knee.y);
       }
-      ctx.strokeStyle = isDark ? 'rgba(125, 211, 252, 0.32)' : 'rgba(14, 116, 144, 0.24)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = isDark ? 'rgba(156, 163, 175, 0.3)' : 'rgba(75, 85, 99, 0.22)';
+      ctx.lineWidth = 0.85;
       ctx.stroke();
 
-      // 3. Translucent crystalline legs
+      // 2. Translucent smoked-glass legs
       ctx.beginPath();
       for (const leg of this.legs) {
         ctx.moveTo(leg.hip.x, leg.hip.y);
         ctx.lineTo(leg.knee.x, leg.knee.y);
         ctx.lineTo(leg.foot.x, leg.foot.y);
       }
-      ctx.strokeStyle = isDark ? 'rgba(186, 230, 253, 0.58)' : 'rgba(14, 116, 144, 0.45)';
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = isDark ? 'rgba(209, 213, 219, 0.62)' : 'rgba(55, 65, 81, 0.52)';
+      ctx.lineWidth = 1.25;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.stroke();
 
-      // 4. Frosted joint dots
-      ctx.fillStyle = isDark ? 'rgba(224, 242, 254, 0.82)' : 'rgba(8, 145, 178, 0.68)';
+      // 3. Frosted joint dots
+      ctx.fillStyle = isDark ? 'rgba(229, 231, 235, 0.85)' : 'rgba(31, 41, 55, 0.72)';
       for (const leg of this.legs) {
         ctx.beginPath();
-        ctx.arc(leg.knee.x, leg.knee.y, 2, 0, Math.PI * 2);
+        ctx.arc(leg.knee.x, leg.knee.y, 1.4, 0, Math.PI * 2);
         ctx.fill();
 
-        const footRadius = 1.9 + 0.6 * leg.liftProgress;
+        const footRadius = 1.35 + 0.45 * leg.liftProgress;
         ctx.beginPath();
         ctx.arc(leg.foot.x, leg.foot.y, footRadius, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // 5. Glass pedipalps
+      // 4. Glass pedipalps
       ctx.beginPath();
       for (const sign of [-1, 1]) {
         const p0 = this.localToWorld(0.38 * this.L, sign * 0.08 * this.L);
@@ -484,13 +419,13 @@
         ctx.lineTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
       }
-      ctx.strokeStyle = isDark ? 'rgba(186, 230, 253, 0.78)' : 'rgba(14, 116, 144, 0.65)';
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = isDark ? 'rgba(229, 231, 235, 0.8)' : 'rgba(31, 41, 55, 0.68)';
+      ctx.lineWidth = 1.25;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.stroke();
 
-      // 6. Frosted Glass Abdomen
+      // 6. Smoked-Glass Abdomen
       ctx.save();
       ctx.translate(abdCenter.x, abdCenter.y);
       ctx.rotate(this.heading);
@@ -500,17 +435,17 @@
       ctx.ellipse(0, 0, abdRx, abdRy, 0, 0, Math.PI * 2);
       const abdGrad = ctx.createRadialGradient(-0.2 * abdRx, -0.2 * abdRy, 0, 0, 0, abdRx);
       if (isDark) {
-        abdGrad.addColorStop(0, 'rgba(224, 242, 254, 0.44)');
-        abdGrad.addColorStop(0.7, 'rgba(56, 189, 248, 0.18)');
-        abdGrad.addColorStop(1, 'rgba(14, 116, 144, 0.1)');
+        abdGrad.addColorStop(0, 'rgba(229, 231, 235, 0.42)');
+        abdGrad.addColorStop(0.7, 'rgba(156, 163, 175, 0.18)');
+        abdGrad.addColorStop(1, 'rgba(75, 85, 99, 0.1)');
       } else {
-        abdGrad.addColorStop(0, 'rgba(186, 230, 253, 0.62)');
-        abdGrad.addColorStop(0.7, 'rgba(14, 116, 144, 0.22)');
-        abdGrad.addColorStop(1, 'rgba(14, 116, 144, 0.1)');
+        abdGrad.addColorStop(0, 'rgba(107, 114, 128, 0.48)');
+        abdGrad.addColorStop(0.7, 'rgba(55, 65, 81, 0.22)');
+        abdGrad.addColorStop(1, 'rgba(31, 41, 55, 0.12)');
       }
       ctx.fillStyle = abdGrad;
       ctx.fill();
-      ctx.strokeStyle = isDark ? 'rgba(186, 230, 253, 0.75)' : 'rgba(14, 116, 144, 0.58)';
+      ctx.strokeStyle = isDark ? 'rgba(229, 231, 235, 0.72)' : 'rgba(31, 41, 55, 0.6)';
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
@@ -521,8 +456,8 @@
       const hlY = -0.22 * this.L;
       const hlR = 0.85 * this.L;
       const hlGrad = ctx.createRadialGradient(hlX, hlY, 0, hlX, hlY, hlR);
-      hlGrad.addColorStop(0, 'rgba(255, 255, 255, 0.52)');
-      hlGrad.addColorStop(0.35, 'rgba(255, 255, 255, 0.16)');
+      hlGrad.addColorStop(0, 'rgba(255, 255, 255, 0.5)');
+      hlGrad.addColorStop(0.35, 'rgba(255, 255, 255, 0.15)');
       hlGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
       ctx.fillStyle = hlGrad;
       ctx.beginPath();
@@ -530,15 +465,15 @@
       ctx.fill();
       ctx.restore();
 
-      // 7. Frosted Glass Head
+      // 7. Smoked-Glass Head
       ctx.save();
       ctx.translate(headCenter.x, headCenter.y);
       ctx.rotate(this.heading);
       ctx.beginPath();
       ctx.ellipse(0, 0, 0.3 * this.L, 0.26 * this.L, 0, 0, Math.PI * 2);
-      ctx.fillStyle = isDark ? 'rgba(186, 230, 253, 0.32)' : 'rgba(186, 230, 253, 0.48)';
+      ctx.fillStyle = isDark ? 'rgba(209, 213, 219, 0.32)' : 'rgba(75, 85, 99, 0.38)';
       ctx.fill();
-      ctx.strokeStyle = isDark ? 'rgba(186, 230, 253, 0.75)' : 'rgba(14, 116, 144, 0.58)';
+      ctx.strokeStyle = isDark ? 'rgba(229, 231, 235, 0.72)' : 'rgba(31, 41, 55, 0.6)';
       ctx.lineWidth = 1.2;
       ctx.stroke();
       ctx.restore();
@@ -547,52 +482,47 @@
     }
   }
 
-  // ---- Word Wrapping & Mark Engine ----
-  const POP_STYLES = {
-    box: { bg: 'transparent', borderLight: '1.5px solid rgba(38, 34, 28, 0.78)', borderDark: '1.5px solid rgba(229, 229, 229, 0.75)' },
-    cyan: { bg: '#66d6cf' },
-    orange: { bg: '#ef6c56', borderLight: '1px solid rgba(120, 38, 24, 0.5)', borderDark: '1px solid rgba(120, 38, 24, 0.5)' },
-    magenta: { bg: '#d93bb1' },
-  };
-
-  const STYLE_CLASS = {
-    box: 'sp-m-box',
-    cyan: 'sp-m-cyan',
-    bold: 'sp-m-bold',
-    orange: 'sp-m-orange',
-    magenta: 'sp-m-magenta',
-    green: 'sp-m-green',
-    pink: 'sp-m-pink',
-  };
-
-  const ALL_MARK_CLASSES = [
-    'sp-m-box',
-    'sp-m-cyan',
-    'sp-m-bold',
-    'sp-m-orange',
-    'sp-m-magenta',
-    'sp-m-green',
-    'sp-m-pink',
-    'sp-m-kr-num',
-    'sp-m-kr-unit',
-  ];
-
-  function pickStyle(r) {
-    if (r < 0.34) return 'box';
-    if (r < 0.58) return 'cyan';
-    if (r < 0.67) return 'bold';
-    if (r < 0.77) return 'orange';
-    if (r < 0.85) return 'magenta';
-    if (r < 0.93) return 'green';
-    return 'pink';
-  }
+  // ---- Word Wrapping & Important-Line Mark Engine ----
+  const ALL_MARK_CLASSES = ['sp-imp-line', 'sp-imp-term', 'sp-imp-metric'];
 
   const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE', 'MATH', 'INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'SVG', 'CANVAS', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6']);
+
+  const IMPORTANT_CUES = [
+    /\bthe big idea\b/i,
+    /\bthe whole idea\b/i,
+    /\bkey takeaway\b/i,
+    /\bbiggest takeaway\b/i,
+    /\bmost important\b/i,
+    /\bin plain english\b/i,
+    /\bflips that around\b/i,
+    /\bthe core trick\b/i,
+    /\bwe propose\b/i,
+    /\bwe introduce\b/i,
+    /\bwe present\b/i,
+    /\bwon on average\b/i,
+    /\bthat intuition\b/i,
+    /\bspecial cases of\b/i,
+    /\breally want is\b/i,
+    /\bsometimes the best\b/i,
+    /\bsolves a genuine\b/i,
+    /\bspecializing in\b/i,
+    /\bopen to\b/i,
+    /\bstick with\b/i,
+    /\breach for\b/i,
+    /\btraining kills diversity\b/i,
+    /\brelies on a simple\b/i,
+    /\bwhat does .* actually do\b/i,
+    /\bsuper-smart translator\b/i,
+  ];
+
+  const ABBREV_RE = /^(?:e\.g\.|i\.e\.|et|al\.|vs\.|vol\.|no\.|pp\.|dec\.|jan\.|fig\.|sec\.|dr\.)$/i;
 
   function wrapWordsInContainer(rootEl) {
     let wordCounter = 0;
     let paraCounter = 0;
+    let emphGroupCounter = 1;
     const blockParaMap = new WeakMap();
+    const emphElementMap = new WeakMap();
 
     function getParaId(node) {
       let cur = node.parentElement;
@@ -602,6 +532,24 @@
             blockParaMap.set(cur, paraCounter++);
           }
           return blockParaMap.get(cur);
+        }
+        cur = cur.parentElement;
+      }
+      return 0;
+    }
+
+    function getEmphGroup(node) {
+      let cur = node.parentElement;
+      while (cur && cur !== rootEl) {
+        if (
+          cur.tagName === 'STRONG' ||
+          cur.tagName === 'B' ||
+          cur.classList.contains('underlined')
+        ) {
+          if (!emphElementMap.has(cur)) {
+            emphElementMap.set(cur, emphGroupCounter++);
+          }
+          return emphElementMap.get(cur);
         }
         cur = cur.parentElement;
       }
@@ -635,6 +583,8 @@
 
     for (const txtNode of textNodes) {
       const pId = getParaId(txtNode);
+      const emphId = getEmphGroup(txtNode);
+      const inQuote = Boolean(txtNode.parentElement && txtNode.parentElement.closest('blockquote'));
       const parts = txtNode.nodeValue.split(/(\s+)/);
       const frag = document.createDocumentFragment();
       for (const part of parts) {
@@ -646,6 +596,8 @@
           span.className = 'sp-w';
           span.dataset.i = String(wordCounter++);
           span.dataset.p = String(pId);
+          if (emphId) span.dataset.eg = String(emphId);
+          if (inQuote) span.dataset.q = '1';
           span.textContent = part;
           frag.appendChild(span);
         }
@@ -655,12 +607,11 @@
   }
 
   class MarkEngine {
-    constructor(contentEl, popHostEl, pageKey) {
+    constructor(contentEl, popHostEl) {
       this.contentEl = contentEl;
       this.popHostEl = popHostEl;
-      this.seed = fnv1a32(pageKey);
-      this.density = 0.45;
       this.words = [];
+      this.groups = new Map(); // groupId -> { kind: 'line'|'term'|'metric', words: WordBox[], triggered: boolean }
       this.grid = new Map();
       this.armed = false;
       this.clearedAnchor = null;
@@ -680,15 +631,21 @@
         const text = el.textContent || '';
         const stripped = stripPunctuation(text);
         const paraId = Number(el.dataset.p || '0');
+        const emphGroup = Number(el.dataset.eg || '0');
+        const inQuote = el.dataset.q === '1';
         const attached = ATTACHED_METRIC_RE.test(stripped);
         return {
           el,
           index: idx,
           paraId,
+          emphGroup,
+          inQuote,
+          raw: text,
           stripped,
-          meaningful: isMeaningfulWord(text),
           keyResultRole: attached ? 'attached' : 'none',
           keyResultPartner: null,
+          groupIds: [],
+          impStyle: null, // 'sp-imp-line' | 'sp-imp-term' | 'sp-imp-metric'
           x: 0,
           y: 0,
           w: 0,
@@ -701,6 +658,7 @@
         };
       });
 
+      // 1. Pair numeric key results (e.g., "28.4 BLEU", "3 GB", "144%", "2025–2029")
       for (let i = 0; i < this.words.length - 1; i++) {
         if (this.words[i].paraId !== this.words[i + 1].paraId) continue;
         if (NUMBER_RE.test(this.words[i].stripped) && SEPARATE_METRIC_RE.test(this.words[i + 1].stripped)) {
@@ -709,6 +667,104 @@
           this.words[i + 1].keyResultRole = 'unit';
           this.words[i + 1].keyResultPartner = i;
         }
+      }
+
+      let nextGroupId = 1;
+      const addGroup = (kind, wordList) => {
+        if (wordList.length === 0) return;
+        const gid = nextGroupId++;
+        this.groups.set(gid, { kind, words: wordList, triggered: false });
+        for (const wb of wordList) {
+          wb.groupIds.push(gid);
+        }
+      };
+
+      // Assign metric styles and groups
+      for (let i = 0; i < this.words.length; i++) {
+        const wb = this.words[i];
+        if (wb.keyResultRole === 'attached') {
+          wb.impStyle = 'sp-imp-metric';
+          addGroup('metric', [wb]);
+        } else if (wb.keyResultRole === 'num' && wb.keyResultPartner !== null) {
+          const partner = this.words[wb.keyResultPartner];
+          wb.impStyle = 'sp-imp-metric';
+          partner.impStyle = 'sp-imp-metric';
+          addGroup('metric', [wb, partner]);
+        }
+      }
+
+      // 2. Partition each paragraph into sentences and pick genuinely important lines
+      const byPara = new Map();
+      for (const wb of this.words) {
+        let arr = byPara.get(wb.paraId);
+        if (!arr) {
+          arr = [];
+          byPara.set(wb.paraId, arr);
+        }
+        arr.push(wb);
+      }
+
+      for (const paraWords of byPara.values()) {
+        const sentences = [];
+        let cur = [];
+        for (let i = 0; i < paraWords.length; i++) {
+          const wb = paraWords[i];
+          cur.push(wb);
+          const endsSentence = /[.!?]["')\]]*$/.test(wb.raw) && !ABBREV_RE.test(wb.raw);
+          if (endsSentence || i === paraWords.length - 1) {
+            sentences.push(cur);
+            cur = [];
+          }
+        }
+
+        const scored = sentences.map((sent) => {
+          const text = sent.map((w) => w.raw).join(' ');
+          const isQuote = sent.some((w) => w.inQuote);
+          let score = 0;
+          if (isQuote) score += 10;
+          for (const cue of IMPORTANT_CUES) {
+            if (cue.test(text)) score += 3;
+          }
+          const emphWords = sent.filter((w) => w.emphGroup > 0).length;
+          const metricWords = sent.filter((w) => w.keyResultRole !== 'none').length;
+          if (emphWords >= 2) score += 2;
+          if (metricWords >= 1 && emphWords >= 1) score += 2;
+          // Prefer concise, punchy takeaway lines (4..30 words)
+          if (sent.length < 4 || sent.length > 32) score -= 2;
+          return { sent, score };
+        });
+
+        scored.sort((a, b) => b.score - a.score);
+        let picked = 0;
+        for (const item of scored) {
+          if (item.score < 3 || picked >= 1) break;
+          for (const wb of item.sent) {
+            if (!wb.impStyle) wb.impStyle = 'sp-imp-line';
+          }
+          addGroup('line', item.sent);
+          picked += 1;
+        }
+      }
+
+      // 3. Group explicitly emphasized terms (<strong>, <b>, .underlined)
+      const byEmph = new Map();
+      for (const wb of this.words) {
+        if (wb.emphGroup > 0) {
+          let arr = byEmph.get(wb.emphGroup);
+          if (!arr) {
+            arr = [];
+            byEmph.set(wb.emphGroup, arr);
+          }
+          arr.push(wb);
+        }
+      }
+      for (const termWords of byEmph.values()) {
+        for (const wb of termWords) {
+          if (wb.impStyle !== 'sp-imp-metric') {
+            wb.impStyle = 'sp-imp-term';
+          }
+        }
+        addGroup('term', termWords);
       }
     }
 
@@ -750,6 +806,9 @@
       for (const pop of this.activePopNodes) pop.remove();
       this.activePopNodes.clear();
 
+      for (const group of this.groups.values()) {
+        group.triggered = false;
+      }
       for (const wb of this.words) {
         wb.el.classList.remove(...ALL_MARK_CLASSES);
         wb.decided = false;
@@ -777,12 +836,13 @@
       this.pendingActions = remaining;
     }
 
-    applyNormalMark(wb, style, delayMs) {
+    applyImportantWord(wb, delayMs) {
+      if (!wb.impStyle || wb.marked) return;
       wb.marked = true;
+      const cls = wb.impStyle;
       this.schedule(delayMs, () => {
         if (!wb.marked) return;
-        const popSpec = POP_STYLES[style];
-        if (popSpec && !wb.multiLine) {
+        if (!wb.multiLine) {
           const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
           const pop = document.createElement('div');
           pop.className = 'sp-mark-pop';
@@ -790,79 +850,43 @@
           pop.style.top = wb.y - this.scrollY + 'px';
           pop.style.width = wb.w + 'px';
           pop.style.height = wb.h + 'px';
-          pop.style.backgroundColor = popSpec.bg;
-          if (popSpec.borderLight) {
-            pop.style.border = isDark ? popSpec.borderDark : popSpec.borderLight;
+          if (cls === 'sp-imp-metric') {
+            pop.style.backgroundColor = isDark ? 'rgba(167, 139, 250, 0.55)' : 'rgba(76, 29, 149, 0.45)';
+          } else if (cls === 'sp-imp-term') {
+            pop.style.backgroundColor = isDark ? 'rgba(196, 181, 253, 0.2)' : 'rgba(91, 33, 182, 0.16)';
+            pop.style.border = isDark ? '1px solid rgba(196, 181, 253, 0.4)' : '1px solid rgba(91, 33, 182, 0.32)';
+          } else {
+            pop.style.backgroundColor = isDark ? 'rgba(167, 139, 250, 0.14)' : 'rgba(109, 40, 217, 0.12)';
           }
           this.popHostEl.appendChild(pop);
           this.activePopNodes.add(pop);
 
-          this.schedule(120, () => {
+          this.schedule(110, () => {
             pop.remove();
             this.activePopNodes.delete(pop);
-            if (wb.marked) wb.el.classList.add(STYLE_CLASS[style]);
+            if (wb.marked) wb.el.classList.add(cls);
           });
         } else {
-          wb.el.classList.add(STYLE_CLASS[style]);
+          wb.el.classList.add(cls);
         }
       });
-    }
-
-    applyKeyResult(wb, delayMs) {
-      const markSingle = (target, cls) => {
-        target.decided = true;
-        target.marked = true;
-        this.schedule(delayMs, () => {
-          if (target.marked) target.el.classList.add(cls);
-        });
-      };
-      if (wb.keyResultRole === 'attached') {
-        markSingle(wb, 'sp-m-kr-num');
-      } else if (wb.keyResultRole === 'num') {
-        markSingle(wb, 'sp-m-kr-num');
-        if (wb.keyResultPartner !== null && !this.words[wb.keyResultPartner].decided) {
-          markSingle(this.words[wb.keyResultPartner], 'sp-m-kr-unit');
-        }
-      } else if (wb.keyResultRole === 'unit') {
-        markSingle(wb, 'sp-m-kr-unit');
-        if (wb.keyResultPartner !== null && !this.words[wb.keyResultPartner].decided) {
-          markSingle(this.words[wb.keyResultPartner], 'sp-m-kr-num');
-        }
-      }
     }
 
     decideWord(wb) {
       if (wb.decided) return;
       wb.decided = true;
+      if (wb.groupIds.length === 0) return;
 
-      if (wb.keyResultRole !== 'none') {
-        this.applyKeyResult(wb, rand01(this.seed, wb.index, 11) * 70);
-        return;
+      for (const gid of wb.groupIds) {
+        const group = this.groups.get(gid);
+        if (!group || group.triggered) continue;
+        group.triggered = true;
+        const stepMs = Math.min(22, Math.max(8, Math.floor(300 / Math.max(1, group.words.length))));
+        group.words.forEach((gw, idx) => {
+          gw.decided = true;
+          this.applyImportantWord(gw, idx * stepMs);
+        });
       }
-
-      if (!wb.meaningful) return;
-      if (rand01(this.seed, wb.index, 1) >= this.density) return;
-
-      const style = pickStyle(rand01(this.seed, wb.index, 2));
-      const baseDelay = rand01(this.seed, wb.index, 3) * 70;
-
-      if (style === 'cyan') {
-        const runLen = 2 + Math.floor(rand01(this.seed, wb.index, 4) * 7);
-        let highlighted = 0;
-        for (let idx = wb.index; idx < this.words.length && highlighted < runLen; idx++) {
-          const cur = this.words[idx];
-          if (cur.paraId !== wb.paraId) break;
-          if (idx !== wb.index && cur.decided) break;
-          if (cur.keyResultRole !== 'none') break;
-          cur.decided = true;
-          if (!cur.meaningful) continue;
-          this.applyNormalMark(cur, 'cyan', baseDelay + highlighted * 28);
-          highlighted += 1;
-        }
-        return;
-      }
-
-      this.applyNormalMark(wb, style, baseDelay);
     }
 
     update(dtMs, spiderX, spiderY, spiderMaxSpeed, lineHeight) {
@@ -1121,7 +1145,7 @@
   }
 
   // ---- Boot on Website ----
-  document.addEventListener('DOMContentLoaded', function () {
+  function bootSpider() {
     const mainEl = document.getElementById('main-content');
     const contentEl = document.getElementById('content');
     const canvas = document.getElementById('spider-canvas');
@@ -1130,6 +1154,18 @@
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    if (typeof window.renderMathInElement === 'function' && !contentEl.querySelector('.katex')) {
+      window.renderMathInElement(contentEl, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false },
+          { left: '\\[', right: '\\]', display: true },
+        ],
+        throwOnError: false,
+      });
+    }
 
     wrapWordsInContainer(contentEl);
 
@@ -1171,7 +1207,7 @@
       }
     }
 
-    const marks = new MarkEngine(contentEl, popHost, window.location.pathname || '/');
+    const marks = new MarkEngine(contentEl, popHost);
     const autoCrawl = new AutoCrawl(contentEl, lineHeight);
 
     const initialMainRect = mainEl.getBoundingClientRect();
@@ -1356,7 +1392,7 @@
       }
 
       spider.update(dt, target);
-      marks.update(rawDtMs, spider.x, spider.y, spider.maxObservedSpeed, lineHeight);
+      marks.update(rawDtMs, spider.x, spider.y, spider.maxObservedSpeed, lineHeight * 0.75);
 
       // Edge & camera scrolling
       const spiderVpY = spider.y - scrollY;
@@ -1403,5 +1439,16 @@
     }
 
     requestAnimationFrame(loop);
-  });
+  }
+
+  const hasKatex = Boolean(document.querySelector('script[src*="auto-render"]'));
+  if (document.readyState === 'complete') {
+    bootSpider();
+  } else if (hasKatex) {
+    window.addEventListener('load', bootSpider, { once: true });
+  } else if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootSpider, { once: true });
+  } else {
+    bootSpider();
+  }
 })();

@@ -33,15 +33,7 @@ def tera_default(val, default_value="", value=None, boolean=False):
     target = value if value is not None else default_value
     return val if val else target
 
-def format_score(value):
-    try:
-        f = float(value)
-        return f"{int(f)}" if f.is_integer() else f"{round(f, 1)}"
-    except Exception:
-        return str(value)
-
 jinja_env.filters["default"] = tera_default
-jinja_env.filters["format_score"] = format_score
 jinja_env.filters["json_encode"] = json.dumps
 
 PROJECTS_DATA = [
@@ -64,6 +56,17 @@ PROJECTS_DATA = [
                 "desc": "Minimalist, open-source Android music player engineered to eliminate latency and telemetry bloat with custom audio decoding and low-power background playback.",
                 "tech": ["android", "kotlin", "java", "exoplayer"],
                 "link": "https://github.com/madhusatyakumarkatta/kriti"
+            }
+        ]
+    },
+    {
+        "type": "Web & Ephemeral Tools",
+        "array": [
+            {
+                "name": "temp",
+                "desc": "Account-free online clipboard for temporary text and file sharing with 8-character access codes, server-enforced UTC expiry, and automatic storage cleanup.",
+                "tech": ["next.js", "typescript", "drizzle orm", "supabase"],
+                "link": "https://github.com/madhusatyakumarkatta/temp"
             }
         ]
     }
@@ -181,12 +184,119 @@ def parse_markdown(body: str, source_dir: Path | None = None) -> Tuple[str, List
     if source_dir is not None:
         html = _rewrite_relative_asset_urls(html, source_dir)
     headings = []
-    for match in re.finditer(r'<h([1-6])>(.*?)</h\1>', html):
+    used_slugs: Dict[str, int] = {}
+
+    def _replace_heading(match: re.Match) -> str:
         level = int(match.group(1))
-        title = re.sub(r'<.*?>', '', match.group(2)).strip()
-        slug = re.sub(r'[^\w\s-]', '', title.lower()).replace(' ', '-')
+        inner = match.group(2)
+        title = re.sub(r'<.*?>', '', inner).strip()
+        base_slug = re.sub(r'[^\w\s-]', '', title.lower()).replace(' ', '-').strip('-') or 'section'
+        count = used_slugs.get(base_slug, 0)
+        used_slugs[base_slug] = count + 1
+        slug = base_slug if count == 0 else f"{base_slug}-{count}"
         headings.append({"level": level, "title": title, "slug": slug})
+        return f'<h{level} id="{slug}">{inner}</h{level}>'
+
+    html = re.sub(r'<h([1-6])>(.*?)</h\1>', _replace_heading, html, flags=re.DOTALL)
     return html, headings
+
+def build_search_index(content_dir: Path) -> List[Dict[str, str]]:
+    docs: List[Dict[str, str]] = []
+    if content_dir.exists():
+        for md_file in sorted(content_dir.rglob("*.md")):
+            if any(part.startswith(".") for part in md_file.relative_to(content_dir).parts):
+                continue
+            text = md_file.read_text(encoding="utf-8")
+            fm, body = extract_frontmatter(text)
+            if bool(fm.get("draft", False)):
+                continue
+            rel_str = str(md_file.relative_to(content_dir).with_suffix("")).replace("\\", "/")
+            plain = re.sub(r'[#*`>\[\]()_~]', ' ', body)
+            plain = re.sub(r'\s+', ' ', plain).strip()
+            docs.append({
+                "title": str(fm.get("title") or md_file.stem),
+                "url": "/" + quote(rel_str, safe="/"),
+                "kind": "article",
+                "content": plain,
+            })
+
+    for category in PROJECTS_DATA:
+        for project in category["array"]:
+            tech_str = " ".join(project.get("tech", []))
+            docs.append({
+                "title": project["name"],
+                "url": "/stuff",
+                "kind": "project",
+                "content": f"{category['type']} — {project['desc']} Tech: {tech_str}".strip(),
+            })
+
+    docs.append({
+        "title": "Home — Madhu Satyakumar",
+        "url": "/",
+        "kind": "page",
+        "content": "Software Developer, CS undergrad at Amrita Vishwa Vidyapeetham Amaravati. Scalable backends, full-stack web apps, applied AI, Edge AI, computer vision, featured projects BYTEMINDS Niriksh Kriti.",
+    })
+    docs.append({
+        "title": "Projects",
+        "url": "/stuff",
+        "kind": "page",
+        "content": "Projects and ventures built by Madhu Satyakumar: Niriksh (BYTEMINDS), Kriti, and temp.",
+    })
+    return docs
+
+
+def run_search(query: str, docs: List[Dict[str, str]]) -> List[Dict[str, Any]]:
+    q = query.strip()
+    if not q:
+        return []
+    lower_q = q.lower()
+    tokens = [t for t in lower_q.split() if t]
+    matches: List[Tuple[int, Dict[str, Any]]] = []
+
+    for doc in docs:
+        title = doc.get("title", "")
+        content = doc.get("content", "")
+        lower_title = title.lower()
+        lower_content = content.lower()
+        combined = f"{lower_title} {lower_content}"
+
+        title_idx = lower_title.find(lower_q)
+        body_idx = lower_content.find(lower_q)
+        has_all_tokens = all(tok in combined for tok in tokens)
+        if title_idx == -1 and body_idx == -1 and not has_all_tokens:
+            continue
+
+        score = 0
+        if title_idx != -1:
+            score += 100
+        if body_idx != -1:
+            score += 50
+
+        anchor_idx = body_idx
+        if anchor_idx == -1 and tokens:
+            first_hits = [lower_content.find(tok) for tok in tokens if lower_content.find(tok) != -1]
+            anchor_idx = min(first_hits) if first_hits else 0
+
+        start = max(0, anchor_idx - 80)
+        end = min(len(content), anchor_idx + max(len(q), 20) + 120)
+        snippet = content[start:end].strip()
+        if start > 0:
+            snippet = "..." + snippet
+        if end < len(content):
+            snippet = snippet + "..."
+
+        matches.append((
+            score,
+            {
+                "title": title,
+                "url": doc.get("url", "/"),
+                "kind": doc.get("kind", "article"),
+                "contexts": [{"url": doc.get("url", "/"), "context": snippet}],
+            },
+        ))
+
+    matches.sort(key=lambda pair: -pair[0])
+    return [item for _, item in matches]
 
 async def index(request):
     tree = build_file_tree(CONTENT_DIR)
@@ -205,9 +315,17 @@ async def resume(request):
 
 async def search_page(request):
     tree = build_file_tree(CONTENT_DIR)
-    query = request.query_params.get("q", "")
+    query = request.query_params.get("q", "").strip()
+    docs = build_search_index(CONTENT_DIR) if query else []
+    results = run_search(query, docs) if query else []
     template = jinja_env.get_template("search.html")
-    html = template.render(file_tree=tree, path="/search", query=query)
+    html = template.render(
+        file_tree=tree,
+        path="/search",
+        query=query,
+        has_query=bool(query),
+        results=results,
+    )
     return HTMLResponse(html)
 
 async def view_markdown(request):
@@ -265,6 +383,9 @@ async def view_markdown(request):
     html = template.render(**context)
     return HTMLResponse(html)
 
+async def search_index(request):
+    return JSONResponse(build_search_index(CONTENT_DIR))
+
 async def health_check(request):
     return JSONResponse({"status": "ok", "author": "Madhu Satyakumar"})
 
@@ -273,6 +394,7 @@ routes = [
     Route("/stuff", endpoint=projects),
     Route("/resume", endpoint=resume),
     Route("/search", endpoint=search_page),
+    Route("/search-index.json", endpoint=search_index),
     Route("/health", endpoint=health_check),
     Mount("/static", app=StaticFiles(directory=str(STATIC_DIR)), name="static"),
     Route("/{path:path}", endpoint=view_markdown)
