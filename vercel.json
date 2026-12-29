@@ -5,6 +5,11 @@
   "buildCommand": ".venv/bin/python build.py",
   "outputDirectory": "dist",
   "cleanUrls": true,
+  "functions": {
+    "api/visionboard.js": {
+      "includeFiles": "visionboard.json"
+    }
+  },
   "rewrites": [
     {
       "source": "/resume",

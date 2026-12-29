@@ -128,15 +128,22 @@ function verifyUnlockHeader(req) {
 }
 
 function isSameSiteRequest(req) {
-  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(":")[0].toLowerCase();
-  if (!host) return false;
+  const candidates = new Set();
+  for (const h of [req.headers["x-forwarded-host"], req.headers.host]) {
+    if (!h) continue;
+    for (const part of String(h).split(",")) {
+      const cleaned = part.trim().split(":")[0].toLowerCase();
+      if (cleaned) candidates.add(cleaned);
+    }
+  }
+  if (candidates.size === 0) return false;
   for (const hdr of ["origin", "referer"]) {
     const val = String(req.headers[hdr] || "").trim();
     if (!val) continue;
     try {
       const parsed = new URL(val);
       if (!["http:", "https:"].includes(parsed.protocol)) return false;
-      if (parsed.hostname.toLowerCase() !== host) return false;
+      if (!candidates.has(parsed.hostname.toLowerCase())) return false;
     } catch {
       return false;
     }
@@ -145,8 +152,15 @@ function isSameSiteRequest(req) {
 }
 
 function getKvConfig() {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "";
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
+  let url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "";
+  let token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
+  if (!url || !token) {
+    for (const [k, v] of Object.entries(process.env)) {
+      if (!v) continue;
+      if (!url && (k.endsWith("_KV_REST_API_URL") || k.endsWith("_UPSTASH_REDIS_REST_URL"))) url = v;
+      if (!token && (k.endsWith("_KV_REST_API_TOKEN") || k.endsWith("_UPSTASH_REDIS_REST_TOKEN"))) token = v;
+    }
+  }
   return url && token ? { url: url.replace(/\/+$/, ""), token } : null;
 }
 
@@ -163,6 +177,7 @@ function getGithubConfig() {
 async function kvGet(kv) {
   const res = await fetch(`${kv.url}/get/${encodeURIComponent(KV_KEY)}`, {
     headers: { Authorization: `Bearer ${kv.token}` },
+    cache: "no-store",
   });
   if (!res.ok) throw new Error(`KV GET ${res.status}`);
   const data = await res.json();
@@ -188,8 +203,10 @@ async function githubGet(gh) {
     headers: {
       Authorization: `Bearer ${gh.token}`,
       Accept: "application/vnd.github+json",
+      "Cache-Control": "no-cache",
       "User-Agent": "mavescom-visionboard",
     },
+    cache: "no-store",
   });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`GitHub GET ${res.status}`);
@@ -232,6 +249,9 @@ async function githubPut(gh, payload) {
 }
 
 function readBundledSnapshot() {
+  try {
+    return require("../visionboard.json");
+  } catch {}
   const filePath = path.join(process.cwd(), "visionboard.json");
   if (!fs.existsSync(filePath)) return null;
   try {
@@ -242,6 +262,14 @@ function readBundledSnapshot() {
 }
 
 async function readRawBody(req) {
+  if (typeof req.body === "string") {
+    if (Buffer.byteLength(req.body, "utf8") > MAX_BODY_BYTES) {
+      const err = new Error("Payload too large");
+      err.statusCode = 413;
+      throw err;
+    }
+    return JSON.parse(req.body);
+  }
   if (req.body && typeof req.body === "object" && !Buffer.isBuffer(req.body)) {
     return req.body;
   }
@@ -265,6 +293,7 @@ module.exports = async function handler(req, res) {
 
   const kv = getKvConfig();
   const gh = getGithubConfig();
+  res.setHeader("X-VB-Backend", kv ? (gh ? "kv+github" : "kv") : (gh ? "github" : "none"));
 
   if (req.method === "GET") {
     try {
