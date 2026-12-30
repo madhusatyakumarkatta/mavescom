@@ -291,8 +291,8 @@ PROJECTS_DATA = [
         "array": [
             {
                 "name": "goblin",
-                "desc": "AI-powered GitHub project, plugin, and skill finder with an SSRF-safe URL scraper that inspects READMEs, skills, and MCP configs and curates a starter stack from a terminal REPL.",
-                "tech": ["python", "rich", "httpx"],
+                "desc": "AI-powered GitHub project, plugin, and skill finder with an SSRF-safe URL scraper that inspects READMEs, skills, and MCP configs from a terminal REPL — includes a Blood 0.0.28 port (goblin-blood/) on the red-goblin branch.",
+                "tech": ["python", "blood", "rich", "httpx"],
                 "link": "https://github.com/madhusatyakumarkatta/goblin"
             },
             {
