@@ -1,13 +1,16 @@
 ---
-title: Blood, Goblin, and Blood Browser
+title: Blood, Goblin and Blood Browser
 date: 2026-12-31
 author: Madhu Satyakumar
 draft: false
 ---
 
+
 I didn't stop at reading the [`anomalyco/blood`](https://github.com/anomalyco/blood) README — I ported my own Python CLI tool, **goblin** (an AI-powered GitHub Project, Plugin & Skill Finder with an SSRF-safe URL scraper), into Blood `0.0.28` on the [`red-goblin` branch](https://github.com/madhusatyakumarkatta/goblin/tree/red-goblin/goblin-blood) inside WSL Ubuntu, just to see what writing a real networked program in a pre-alpha language actually feels like. And right alongside that, [`context-dot-dev/blood-browser`](https://github.com/context-dot-dev/blood-browser) shipped an entire Chromium-free headless browser written from scratch in the same language. This post walks through what Blood is trying to do, what changed when I translated 2,079 lines of Python into 3,759 lines of Blood, and what the published Blood Browser numbers look like against headless Chrome.
 
 **First, what is Blood trying to solve?**
+
+![Blood homepage showing its pitch, pre-alpha warning, agent setup prompt, and 28,183 GitHub stars](/static/images/blood-homepage.jpg)
 
 Most systems languages hand you a familiar trade: take a garbage collector and live with the memory overhead, or manage ownership manually and spend half your afternoon negotiating lifetime annotations (`'a`) with the borrow checker. Blood bets on a third option — compile-time ownership checks with no garbage collector and no lifetime parameters, paired with typed effects built straight into function signatures.
 
@@ -70,6 +73,10 @@ A few small syntax details jumped out while porting from Python and Rust instinc
 - **Swapping effects for tests is clean.** Pure helpers are tested directly, and I/O functions swap in `std.sys.MemFs` or `http.Client.Stub` without monkey-patching globals.
 - **Verification results in WSL Ubuntu (`Blood 0.0.28`):** `blood check` returns `ok: check`, `blood test` runs **`16 passed, 0 failed`**, and `blood run -- --help` exits `0`.
 - **One subtle snag worth noting:** `main.blood` keeps `allow_private_ips: false` at the HTTP client layer by default, so if you actually need `--allow-private` for authorized local testing (like a local Ollama instance), you still have to flip that flag in `main.blood` too.
+
+![Running blood run inside goblin-blood in WSL Ubuntu, showing the green ANSI Shadow GOBLIN banner and REPL prompt](/static/images/goblin-blood-repl.png)
+
+*(Yes, the right-hand borders of that green status box drifted off into the void on the first run — peak "got it compiling first, aligning ANSI widths later" energy.)*
 
 All of `goblin`'s security safeguards survived the port intact: API keys only go in HTTP headers, non-loopback LLM endpoints require `https://`, `scraper.blood` blocks private/loopback/link-local/metadata/IPv4-mapped IPv6 (`::ffff:*`) addresses with a 5-redirect per-hop cap and 2 MB body limit, Firecrawl forces `allow_private: false`, and `/save` refuses `.env*` and `.git` paths.
 
