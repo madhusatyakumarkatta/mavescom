@@ -19,7 +19,12 @@
 {% block content %}
     <div class="border-b border-[#222222] px-5 lg:px-8 py-8 lg:py-10">
         <div class="flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.04em] text-[#747474] mb-4 foundry-nowrap">
-            <span>DOCUMENT // {{ file_path }}</span>
+            <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                <span>DOCUMENT // {{ file_path }}</span>
+                {% if status %}
+                    <span class="foundry-tag !py-0.5 !px-2 !text-[10px] !border-[#ff4d00] !text-[#ff4d00] shrink-0">{{ status }}</span>
+                {% endif %}
+            </div>
             <div class="flex items-center gap-3">
                 {% if date %}<span>{{ date }}</span>{% endif %}
                 {% if date and author %}<span>·</span>{% endif %}
@@ -35,6 +40,10 @@
         {% if draft %}
             <div class="draft-notice p-4 mb-6 border border-[#ff4d00] rounded-[2.8px] bg-[#1a1412] font-mono text-xs uppercase tracking-[0.04em] text-[#efefef]">
                 WARNING // DRAFT ENTRY — SUBJECT TO REVISION
+            </div>
+        {% elif status %}
+            <div class="status-notice p-4 mb-6 border border-[#ff4d00] rounded-[2.8px] bg-[#1a1412] font-mono text-xs uppercase tracking-[0.04em] text-[#efefef]">
+                STATUS // {{ status }}
             </div>
         {% endif %}
         <div class="markdown-content">

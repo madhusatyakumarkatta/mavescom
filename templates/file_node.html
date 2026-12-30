@@ -24,8 +24,19 @@
             {% endif %}
         </div>
     {% else %}
-        <a href="/{{ node.path }}" class="file-link foundry-pill !text-[12.5px] foundry-nowrap">
-            {{ node.name }}
-        </a>
+        {% if node.status %}
+            <div class="inline-flex items-center gap-1.5 max-w-full foundry-nowrap">
+                <a href="/{{ node.path }}" class="file-link foundry-pill !text-[12.5px] min-w-0 foundry-nowrap">
+                    {{ node.name }}
+                </a>
+                <span class="foundry-tag !py-0.5 !px-1.5 !text-[9px] !border-[#ff4d00] !text-[#ff4d00] shrink-0">
+                    {{ node.status }}
+                </span>
+            </div>
+        {% else %}
+            <a href="/{{ node.path }}" class="file-link foundry-pill !text-[12.5px] foundry-nowrap">
+                {{ node.name }}
+            </a>
+        {% endif %}
     {% endif %}
 </li>

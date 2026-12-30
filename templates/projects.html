@@ -15,9 +15,13 @@
 {% endblock meta %}
 {% block content %}
 <div id="projects-container" class="w-full">
+    {% set total_projects = namespace(count=0) %}
+    {% for category in projects %}
+        {% set total_projects.count = total_projects.count + (category.array | length) %}
+    {% endfor %}
     <div class="border-b border-[#222222] px-5 lg:px-8 py-10 lg:py-12">
         <div class="font-mono text-xs uppercase tracking-[0.06em] text-[#747474] mb-3 foundry-nowrap">
-            CATALOG // 03 PUBLIC REPOSITORIES
+            CATALOG // {{ '%02d' % total_projects.count }} PUBLIC REPOSITORIES
         </div>
         <h1 class="foundry-specimen text-[clamp(3.2rem,10vw,8.5rem)] leading-[0.92] text-[#efefef] foundry-nowrap">
             PROJECTS<span class="text-[#ff4d00]">.</span>
@@ -34,7 +38,7 @@
                     <span class="foundry-bracket" aria-hidden="true"></span>
                     <span>{{ category.type }}</span>
                 </div>
-                <span class="text-[#747474]">0{{ category.array | length }} ENTRIES</span>
+                <span class="text-[#747474]">{{ '%02d' % (category.array | length) }} ENTRIES</span>
             </div>
 
             <div class="divide-y divide-[#3a3a3a]">
@@ -44,6 +48,9 @@
                         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#3a3a3a] font-mono text-xs uppercase tracking-[0.04em] foundry-nowrap">
                             <span class="text-[#efefef]">{{ loop.index }}. {{ project.name }}</span>
                             <div class="flex flex-wrap items-center gap-1.5">
+                                {% if project.status %}
+                                    <span class="foundry-tag !py-1 !px-2 !text-[11px] !border-[#ff4d00] !text-[#ff4d00]">{{ project.status }}</span>
+                                {% endif %}
                                 {% for tech in project.tech %}
                                     <span class="foundry-tag !py-1 !px-2 !text-[11px]">{{ tech }}</span>
                                 {% endfor %}

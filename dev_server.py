@@ -290,6 +290,12 @@ PROJECTS_DATA = [
         "type": "Public Repositories",
         "array": [
             {
+                "name": "goblin",
+                "desc": "AI-powered GitHub project, plugin, and skill finder with an SSRF-safe URL scraper that inspects READMEs, skills, and MCP configs and curates a starter stack from a terminal REPL.",
+                "tech": ["python", "rich", "httpx"],
+                "link": "https://github.com/madhusatyakumarkatta/goblin"
+            },
+            {
                 "name": "Kriti",
                 "desc": "Minimalist, open-source Android music player engineered in Kotlin to eliminate latency and telemetry bloat with custom audio decoding.",
                 "tech": ["android", "kotlin", "exoplayer"],
@@ -306,6 +312,19 @@ PROJECTS_DATA = [
                 "desc": "Domain-specific semantic search engine helping civil engineers, contractors, and MSMEs query Indian BIS/IS standards with automated compliance checks.",
                 "tech": ["typescript", "next.js", "python"],
                 "link": "https://github.com/madhusatyakumarkatta/niriksh"
+            },
+            {
+                "name": "mavescom",
+                "desc": "Personal digital archive, writing workbench, and editable visionboard built with Starlette, Jinja2, Tailwind CSS, and static generation for Vercel.",
+                "tech": ["javascript", "python", "tailwindcss"],
+                "link": "https://github.com/madhusatyakumarkatta/mavescom"
+            },
+            {
+                "name": "ystack",
+                "desc": "Work-in-progress project listed as under-progress on GitHub.",
+                "tech": [],
+                "status": "in progress",
+                "link": "https://github.com/madhusatyakumarkatta/ystack"
             }
         ]
     }
@@ -335,6 +354,7 @@ def build_file_tree(base_path: Path, rel_path: Path = Path(""), depth: int = 0) 
         elif entry.suffix.lower() == ".md":
             name = entry.stem
             is_draft = False
+            status = ""
             try:
                 content = entry.read_text(encoding="utf-8")
                 if content.startswith("---"):
@@ -344,6 +364,7 @@ def build_file_tree(base_path: Path, rel_path: Path = Path(""), depth: int = 0) 
                         if isinstance(fm, dict):
                             name = str(fm.get("title") or name)
                             is_draft = bool(fm.get("draft", False))
+                            status = str(fm.get("status") or "").strip()
             except Exception:
                 pass
 
@@ -354,6 +375,7 @@ def build_file_tree(base_path: Path, rel_path: Path = Path(""), depth: int = 0) 
                     "path": trimmed,
                     "is_dir": False,
                     "depth": depth,
+                    "status": status,
                     "children": []
                 })
 
@@ -487,7 +509,7 @@ def build_search_index(content_dir: Path) -> List[Dict[str, str]]:
         "title": "Projects",
         "url": "/stuff",
         "kind": "page",
-        "content": "Projects and ventures built by Madhu Satyakumar: Niriksh (BYTEMINDS), Kriti, and temp.",
+        "content": "Projects and ventures built by Madhu Satyakumar: goblin, Kriti, temp, Niriksh (BYTEMINDS), mavescom, and ystack.",
     })
     return docs
 

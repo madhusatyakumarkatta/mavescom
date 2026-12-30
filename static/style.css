@@ -511,6 +511,9 @@
     border-left-style: var(--tw-border-style);
     border-left-width: 1px;
   }
+  .\!border-\[\#ff4d00\] {
+    border-color: #ff4d00 !important;
+  }
   .border-\[\#1f1f1f\] {
     border-color: #1f1f1f;
   }
@@ -567,6 +570,9 @@
   }
   .p-6 {
     padding: calc(var(--spacing) * 6);
+  }
+  .\!px-1\.5 {
+    padding-inline: calc(var(--spacing) * 1.5) !important;
   }
   .\!px-2 {
     padding-inline: calc(var(--spacing) * 2) !important;
@@ -686,6 +692,9 @@
   .text-xs {
     font-size: var(--text-xs);
     line-height: var(--tw-leading, var(--text-xs--line-height));
+  }
+  .\!text-\[9px\] {
+    font-size: 9px !important;
   }
   .\!text-\[10px\] {
     font-size: 10px !important;
