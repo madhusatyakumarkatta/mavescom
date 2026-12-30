@@ -370,10 +370,9 @@ def build_file_tree(base_path: Path, rel_path: Path = Path(""), depth: int = 0) 
         })
 
     SECTION_ORDER = {
-        "research": 1,
-        "projects": 2,
-        "academia": 3,
-        "journal": 4,
+        "projects": 1,
+        "academia": 2,
+        "journal": 3,
     }
     nodes.sort(key=lambda x: (
         SECTION_ORDER.get(x["name"].lower(), 99),
