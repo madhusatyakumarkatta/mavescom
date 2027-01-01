@@ -1,0 +1,181 @@
+{
+  "stats": {
+    "username": "madhusatyakumarkatta",
+    "profile_url": "https://github.com/madhusatyakumarkatta",
+    "joined": "2026-01-14",
+    "public_repos": 6,
+    "followers": 12,
+    "contributions": 330,
+    "active_days": 67,
+    "updated": "2027-01-01"
+  },
+  "events": [
+    {
+      "date": "2027-01-01",
+      "kind": "push",
+      "title": "pushed to mavescom",
+      "detail": "com itself ig.",
+      "lang": "JavaScript",
+      "url": "https://github.com/madhusatyakumarkatta/mavescom"
+    },
+    {
+      "date": "2026-12-31",
+      "kind": "push",
+      "title": "pushed to madhusatyakumarkatta",
+      "detail": "profile README",
+      "lang": "",
+      "url": "https://github.com/madhusatyakumarkatta/madhusatyakumarkatta"
+    },
+    {
+      "date": "2026-12-31",
+      "kind": "push",
+      "title": "pushed to niriksh",
+      "detail": "forked repository",
+      "lang": "Python",
+      "url": "https://github.com/madhusatyakumarkatta/niriksh"
+    },
+    {
+      "date": "2026-12-30",
+      "kind": "push",
+      "title": "pushed to goblin",
+      "detail": "terminal ai agent",
+      "lang": "Python",
+      "url": "https://github.com/madhusatyakumarkatta/goblin"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "create",
+      "title": "created goblin",
+      "detail": "terminal ai agent",
+      "lang": "Python",
+      "url": "https://github.com/madhusatyakumarkatta/goblin"
+    },
+    {
+      "date": "2026-12-26",
+      "kind": "push",
+      "title": "pushed to temp",
+      "detail": "by doing",
+      "lang": "TypeScript",
+      "url": "https://github.com/madhusatyakumarkatta/temp"
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "push",
+      "title": "pushed to kriti",
+      "detail": "",
+      "lang": "Kotlin",
+      "url": "https://github.com/madhusatyakumarkatta/kriti"
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "fork",
+      "title": "forked niriksh",
+      "detail": "forked repository",
+      "lang": "Python",
+      "url": "https://github.com/madhusatyakumarkatta/niriksh"
+    },
+    {
+      "date": "2026-11-01",
+      "kind": "create",
+      "title": "created mavescom",
+      "detail": "com itself ig.",
+      "lang": "JavaScript",
+      "url": "https://github.com/madhusatyakumarkatta/mavescom"
+    },
+    {
+      "date": "2026-10-22",
+      "kind": "create",
+      "title": "created temp",
+      "detail": "by doing",
+      "lang": "TypeScript",
+      "url": "https://github.com/madhusatyakumarkatta/temp"
+    },
+    {
+      "date": "2026-10-01",
+      "kind": "create",
+      "title": "created madhusatyakumarkatta",
+      "detail": "profile README",
+      "lang": "",
+      "url": "https://github.com/madhusatyakumarkatta/madhusatyakumarkatta"
+    },
+    {
+      "date": "2026-09-16",
+      "kind": "create",
+      "title": "created kriti",
+      "detail": "",
+      "lang": "Kotlin",
+      "url": "https://github.com/madhusatyakumarkatta/kriti"
+    },
+    {
+      "date": "2026-01-14",
+      "kind": "join",
+      "title": "joined GitHub",
+      "detail": "@madhusatyakumarkatta",
+      "lang": "",
+      "url": "https://github.com/madhusatyakumarkatta"
+    }
+  ],
+  "projects": [
+    {
+      "name": "mavescom",
+      "desc": "Personal desktop-style website, writing archive, and static site built with Starlette, Jinja2, Tailwind CSS, and deployed on Vercel.",
+      "tech": [
+        "javascript",
+        "python",
+        "tailwindcss"
+      ],
+      "link": "https://github.com/madhusatyakumarkatta/mavescom",
+      "host": "github.com",
+      "pushed": "2027-01-01"
+    },
+    {
+      "name": "Niriksh",
+      "desc": "Domain-specific semantic search engine helping civil engineers, contractors, and MSMEs query Indian BIS/IS standards with automated compliance checks.",
+      "tech": [
+        "python",
+        "lancedb",
+        "streamlit"
+      ],
+      "link": "https://github.com/madhusatyakumarkatta/niriksh",
+      "host": "github.com",
+      "pushed": "2026-12-31"
+    },
+    {
+      "name": "goblin",
+      "desc": "AI-powered GitHub project, plugin, and skill finder with an SSRF-safe URL scraper that inspects READMEs, skills, and MCP configs from a terminal REPL \u2014 includes a Blood 0.0.28 port (goblin-blood/) on the red-goblin branch.",
+      "tech": [
+        "python",
+        "blood",
+        "rich",
+        "httpx"
+      ],
+      "link": "https://github.com/madhusatyakumarkatta/goblin",
+      "host": "github.com",
+      "pushed": "2026-12-30"
+    },
+    {
+      "name": "temp",
+      "desc": "Account-free online clipboard for temporary text and file sharing with 8-character access codes, server-enforced UTC expiry, and automatic storage cleanup.",
+      "tech": [
+        "typescript",
+        "next.js",
+        "supabase"
+      ],
+      "link": "https://github.com/madhusatyakumarkatta/temp",
+      "host": "github.com",
+      "pushed": "2026-12-26"
+    },
+    {
+      "name": "Kriti",
+      "desc": "Minimalist, open-source Android music player engineered in Kotlin to eliminate latency and telemetry bloat with custom audio decoding.",
+      "tech": [
+        "android",
+        "kotlin",
+        "exoplayer"
+      ],
+      "link": "https://github.com/madhusatyakumarkatta/kriti",
+      "host": "github.com",
+      "pushed": "2026-12-03"
+    }
+  ]
+}

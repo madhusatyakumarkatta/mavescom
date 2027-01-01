@@ -1,78 +1,64 @@
 {% extends "base.html" %}
-{% block title %}PROJECTS{% endblock title %}
-{% block header_path %}PROJECTS{% endblock header_path %}
-{% block head %}{{ super() }}{% endblock head %}
+{% block title %}projects{% endblock title %}
+{% block breadcrumbs %}
+    <span class="shrink-0">/</span>
+    <a href="/stuff" class="text-[var(--fg)] shrink-0">projects</a>
+{% endblock breadcrumbs %}
 {% block meta %}
-    <meta property="og:title" content="Madhu Satyakumar's projects" />
-    <meta property="og:url" content="https://github.com/madhusatyakumarkatta" />
-    <meta property="og:image" content="/og/web/stuff.png" />
-    <meta name="twitter:card" content="summary_large_image">
-    <meta property="og:type" content="article" />
-    <meta property="og:description" content="Projects and ventures built by Madhu Satyakumar">
-    <meta property="twitter:description" content="Projects and ventures built by Madhu Satyakumar">
-    <meta name="twitter:title" content="Madhu Satyakumar's projects">
-    <meta property="twitter:image" content="/og/web/stuff.png" />
+    <meta name="description" content="Projects and open-source work by Madhu Satyakumar across web platforms, systems, applied AI, and Android." />
+    <meta property="og:title" content="Projects | Madhu Satyakumar" />
+    <meta property="og:url" content="{{ site_url }}/stuff" />
+    <meta property="og:type" content="website" />
+    <meta property="og:description" content="Projects and open-source work by Madhu Satyakumar" />
 {% endblock meta %}
 {% block content %}
-<div id="projects-container" class="w-full">
+<div class="max-w-3xl mx-auto">
     {% set total_projects = namespace(count=0) %}
     {% for category in projects %}
         {% set total_projects.count = total_projects.count + (category.array | length) %}
     {% endfor %}
-    <div class="border-b border-[#222222] px-5 lg:px-8 py-10 lg:py-12">
-        <div class="font-mono text-xs uppercase tracking-[0.06em] text-[#747474] mb-3 foundry-nowrap">
-            CATALOG // {{ '%02d' % total_projects.count }} PUBLIC REPOSITORIES
-        </div>
-        <h1 class="foundry-specimen text-[clamp(3.2rem,10vw,8.5rem)] leading-[0.92] text-[#efefef] foundry-nowrap">
-            PROJECTS<span class="text-[#ff4d00]">.</span>
-        </h1>
-        <p class="mt-6 max-w-[52ch] foundry-copy">
-            SYSTEMS, APPLICATIONS, AND DEVELOPER TOOLS BUILT ACROSS WEB PLATFORMS, APPLIED AI, AND ANDROID AUDIO PIPELINES.
+
+    <div class="mb-8">
+        <h1 class="text-2xl sm:text-3xl font-mono font-bold text-[var(--article-color)]">projects/</h1>
+        <p class="mt-2 text-sm text-[var(--gray)]">
+            Things I've built across web platforms, systems, applied AI, and Android.
         </p>
     </div>
 
     {% for category in projects %}
-        <section class="w-full border-b border-[#222222] last:border-b-0">
-            <div class="border-b border-[#3a3a3a] px-5 lg:px-8 py-3 flex items-center justify-between font-mono text-xs uppercase tracking-[0.06em] foundry-nowrap">
-                <div class="foundry-section-header">
-                    <span class="foundry-bracket" aria-hidden="true"></span>
-                    <span>{{ category.type }}</span>
-                </div>
-                <span class="text-[#747474]">{{ '%02d' % (category.array | length) }} ENTRIES</span>
-            </div>
-
-            <div class="divide-y divide-[#3a3a3a]">
-                {% for project in category.array %}
-                    {% set link_url = project.link | default(value='https://github.com/madhusatyakumarkatta/' ~ project.name) %}
-                    <article class="px-5 lg:px-8 py-9 lg:py-11" data-specimen-card>
-                        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#3a3a3a] font-mono text-xs uppercase tracking-[0.04em] foundry-nowrap">
-                            <span class="text-[#efefef]">{{ loop.index }}. {{ project.name }}</span>
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                {% if project.status %}
-                                    <span class="foundry-tag !py-1 !px-2 !text-[11px] !border-[#ff4d00] !text-[#ff4d00]">{{ project.status }}</span>
-                                {% endif %}
-                                {% for tech in project.tech %}
-                                    <span class="foundry-tag !py-1 !px-2 !text-[11px]">{{ tech }}</span>
-                                {% endfor %}
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <a href="{{ link_url }}" target="_blank" rel="noopener noreferrer" class="foundry-btn-accent py-1.5 px-3">SOURCE ↗</a>
-                                <a href="/" class="foundry-btn-ghost py-1.5 px-3">ARCHIVE</a>
-                            </div>
+    <section class="mb-8">
+        <h2 class="font-mono text-sm mb-2 text-[var(--gray)]">{{ category.type | lower }}/</h2>
+        <ul class="-mx-4">
+            {% for project in category.array %}
+            <li>
+                <a href="{{ project.link }}" target="_blank" rel="noopener noreferrer" class="block px-4 py-3 hover:bg-[var(--lighter-gray)] transition-colors rounded-sm">
+                    <div class="flex items-baseline justify-between gap-4 mb-1">
+                        <div class="min-w-0 flex items-baseline gap-2 flex-wrap">
+                            <span class="font-mono text-sm font-semibold text-[var(--link)]">{{ project.name }}</span>
+                            {% if project.host %}
+                                <span class="font-mono text-xs text-[var(--gray)]">{{ project.host }}</span>
+                            {% endif %}
+                            {% if project.status %}
+                                <span class="os-tag os-tag-progress">{{ project.status }}</span>
+                            {% endif %}
                         </div>
-
-                        <div class="mt-7">
-                            <h2 class="foundry-specimen-alt text-[clamp(2rem,4.6vw,4.25rem)] leading-[0.95] text-[#efefef] foundry-nowrap">
-                                {{ project.name }}
-                            </h2>
-                            <p class="mt-4 max-w-[54ch] foundry-copy">
-                                {{ project.desc }}
-                            </p>
-                        </div>
-                    </article>
-                {% endfor %}
-            </div>
-        </section>
+                        {% if project.tech %}
+                            <span class="shrink-0 font-mono text-xs text-[var(--gray)] hidden sm:inline">
+                                {{ project.tech | join(', ') }}
+                            </span>
+                        {% endif %}
+                    </div>
+                    <p class="text-sm text-[var(--gray)] leading-relaxed">{{ project.desc }}</p>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
     {% endfor %}
+
+    <div class="mt-10 pt-5 border-t border-[var(--border-color)] font-mono text-xs text-[var(--gray)] flex flex-wrap items-center justify-between gap-2">
+        <span class="tabular-nums">{{ total_projects.count }} public repositories · auto-synced from GitHub</span>
+        <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">github.com/madhusatyakumarkatta →</a>
+    </div>
 </div>
 {% endblock content %}

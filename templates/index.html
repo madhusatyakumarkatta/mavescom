@@ -1,443 +1,277 @@
 {% extends "base.html" %}
-{% block full_title %}mavescom{% endblock full_title %}
-{% block header_path %}ARCHIVE{% endblock header_path %}
-{% block head %}
-{{ super() }}
-<script src="/static/foundry-hero.js?v=16" defer></script>
-<script src="/static/visionboard.js?v=8" defer></script>
-<script src="/static/foundry-banner.js?v=3" defer></script>
-{% endblock head %}
+{% block full_title %}Madhu Satyakumar{% endblock full_title %}
 {% block meta %}
-<meta property="og:title" content="mavescom — Madhu Satyakumar" />
-<meta property="og:url" content="https://github.com/madhusatyakumarkatta" />
-<meta property="og:image" content="/og/web/index.png" />
+<meta name="description" content="Personal desktop, writing, projects, and GitHub timeline of Madhu Satyakumar — CS undergrad, software developer, and builder." />
+<meta property="og:title" content="Madhu Satyakumar" />
+<meta property="og:url" content="{{ site_url }}/" />
+<meta property="og:type" content="website" />
+<meta property="og:description" content="Personal desktop, writing, projects, and GitHub timeline of Madhu Satyakumar" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta property="og:type" content="article" />
-<meta property="og:description" content="Personal workbench, projects, and digital garden of Madhu Satyakumar" />
-<meta property="twitter:description" content="Personal workbench, projects, and digital garden of Madhu Satyakumar" />
-<meta name="twitter:title" content="mavescom — Madhu Satyakumar" />
-<meta property="twitter:image" content="/og/web/index.png" />
+<meta name="twitter:title" content="Madhu Satyakumar" />
+<meta name="twitter:description" content="Personal desktop, writing, projects, and GitHub timeline of Madhu Satyakumar" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Madhu Satyakumar","url":"{{ site_url }}","sameAs":["https://github.com/madhusatyakumarkatta","https://linkedin.com/in/madhusatyakumarkatta"]}
+</script>
 {% endblock meta %}
 
-{% block content %}
-<!-- HERO EXHIBITION (3D Dithered Sculpture + Basement Outlined/Solid) -->
-<section class="w-full">
-    <div class="px-5 lg:px-8 pt-2 pb-10 lg:pb-14">
-        <div class="grid grid-cols-1 lg:grid-cols-[480px_1fr] xl:grid-cols-[510px_1fr] gap-6 items-stretch">
-            <!-- Left Column: Title + Bio + CTAs -->
-            <div class="flex flex-col justify-between gap-7">
-                <div>
-                    <div class="foundry-nowrap select-none">
-                        <h1 class="basement-heading text-[clamp(2.35rem,3.95vw,3.95rem)] leading-[0.92] tracking-[-0.03em]">
-                            <span class="basement-outlined block">MADHU</span>
-                            <span class="block text-[#efefef]">SATYAKUMAR<span class="text-[#ff4d00]">.</span></span>
-                        </h1>
-                    </div>
+{% block shell %}
+{% set folder_icon %}
+<svg height="48" width="48" stroke-linejoin="round" viewBox="0 0 16 16" aria-hidden="true">
+    <path fill-rule="evenodd" d="M14.5 7.5v5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-5zm0-1.5V4H8.83a2.5 2.5 0 0 1-1.5-.5L6 2.5H1.5V6zM0 1h6.17a1 1 0 0 1 .6.2l1.46 1.1a1 1 0 0 0 .6.2H16v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 0 12.5V1" fill="currentColor" />
+</svg>
+{% endset %}
 
-                    <div class="mt-5 foundry-nowrap">
-                        <a href="#specimen-01" class="basement-underlined basement-heading text-xs md:text-sm tracking-[0.02em] text-[#efefef]">
-                            <span>EXPLORE SELECTED WORKBENCH DOWNSTAIRS</span>
-                            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                                <path d="M12.813 14.924L1.373 3.484l2.279-2.277 11.439 11.44.854.853V1h3.222v18h-18v-3.222h12.5l-.854-.854z" stroke="#efefef" />
-                            </svg>
-                        </a>
-                    </div>
+{% set file_icon %}
+<svg height="48" width="48" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <path d="M9.5 1h-6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V5z" />
+    <path d="M9.5 1v4h4" />
+    <path d="M5 8.5h6M5 11h6" stroke-width="1" />
+</svg>
+{% endset %}
 
-                    <div class="mt-7 space-y-4 foundry-copy">
-                        <p>
-                            I’M <span class="text-[#efefef] underlined">MADHU SATYAKUMAR</span>. I DON'T LIKE STAYING IN ONE LANE, SO I WRITE CODE FOR A BIT OF EVERYTHING — <span class="text-[#efefef] underlined">SCALABLE BACKENDS</span>, <span class="text-[#efefef] underlined">FULL-STACK WEB APPS</span>, AND <span class="text-[#efefef] underlined">APPLIED AI</span>.
-                        </p>
-                        <p>
-                            CURRENTLY A CS UNDERGRAD AT <span class="text-[#efefef] underlined">AMRITA (AMARAVATI)</span>, EXPLORING WHERE TRADITIONAL SOFTWARE ENGINEERING MEETS MACHINE LEARNING — LATELY TINKERING WITH <span class="text-[#efefef] underlined">EDGE AI</span> AND <span class="text-[#efefef] underlined">COMPUTER VISION</span>.
-                        </p>
-                        <p class="text-[#787878]">
-                            SOFTWARE DEVELOPER · FREELANCE ENGINEER — OPEN TO HIGH-IMPACT COLLABORATIONS AT
-                            <a href="mailto:kmadhusatyakumar@gmail.com" class="text-[#efefef] underline decoration-[#ff4d00] underline-offset-4 hover:text-[#ff4d00]">KMADHUSATYAKUMAR@GMAIL.COM</a>.
-                        </p>
-                    </div>
-                </div>
+{% set alias_badge %}
+<svg height="14" width="14" viewBox="0 0 14 14" class="absolute -left-1.5 -bottom-1.5" aria-hidden="true">
+    <path d="M1 1h12v12H1z" fill="var(--fg)" stroke="var(--bg)" stroke-width="2" />
+    <path d="M4.5 9.5l5-5M5.5 4.5h4v4" fill="none" stroke="var(--bg)" stroke-width="1.3" />
+</svg>
+{% endset %}
 
-                <div class="flex flex-wrap gap-2 foundry-nowrap">
-                    <a href="/static/pdfs/resume.pdf" target="_blank" rel="noopener noreferrer" class="foundry-btn-accent">
-                        <span>RESUME PDF</span>
-                        <span>↗</span>
-                    </a>
-                    <a href="/stuff" class="foundry-btn-ghost">
-                        <span>EXPLORE PROJECTS</span>
-                    </a>
-                    <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="foundry-btn-ghost">
-                        <span>GITHUB</span>
-                    </a>
-                    <a href="https://linkedin.com/in/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="foundry-btn-ghost">
-                        <span>LINKEDIN</span>
-                    </a>
-                </div>
-            </div>
+<div class="min-h-screen lg:h-screen bg-[var(--bg)] text-[var(--fg)] flex flex-col lg:overflow-hidden">
+    <h1 class="sr-only">Madhu Satyakumar's website</h1>
 
-            <!-- Right Column: Bayer-Dithered Image Canvas -->
-            <div class="min-w-0 flex flex-col foundry-nowrap">
-                <div id="foundry-hero-stage"
-                    class="relative w-full min-h-[320px] sm:min-h-[380px] lg:min-h-0 lg:flex-1 bg-[#080808] overflow-hidden cursor-grab active:cursor-grabbing select-none">
-                    <canvas id="foundry-hero-canvas" class="block w-full h-full"></canvas>
-                </div>
-
-                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.04em]">
-                    <a href="#specimen-01" class="text-[#efefef] hover:text-[#ff4d00] transition">
-                        CHECK THEM ALL, DOWNSTAIRS.
-                    </a>
-                    <span class="text-[#747474]">
-                        © <span class="text-[#efefef] underline underline-offset-4">MADHU SATYAKUMAR</span> 2026
-                        <span class="text-[#ff4d00] ml-1" aria-hidden="true">▼</span>
-                    </span>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- SPECIMEN 01: NIRIKSH -->
-<section id="specimen-01" class="w-full pt-8" data-specimen-card>
-    <div class="px-5 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.04em] foundry-nowrap">
-        <div class="flex items-center gap-3">
-            <span class="text-[#efefef]">01 / NIRIKSH</span>
-            <span class="text-[#747474] hidden sm:inline">BYTEMINDS</span>
-        </div>
-        <div class="flex items-center gap-4 text-[#747474]">
-            <span>NEXT.JS / PYTHON / BIS-IS</span>
-        </div>
-        <div class="flex items-center gap-2">
-            <a href="https://github.com/mannank77/BYTEMINDS" target="_blank" rel="noopener noreferrer" class="foundry-btn-accent py-1.5 px-3">SOURCE ↗</a>
-            <a href="/stuff" class="foundry-btn-ghost py-1.5 px-3">EXPLORE</a>
-        </div>
-    </div>
-
-    <div class="px-5 lg:px-8 py-10 lg:py-14">
-        <div class="specimen-display foundry-nowrap">
-            <div class="foundry-specimen text-[clamp(3.2rem,10.5vw,9.5rem)] leading-[0.92] text-[#efefef]">
-                NIRIKSH<span class="text-[#ff4d00]">.</span>
-            </div>
-        </div>
-
-        <div class="mt-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div class="max-w-[54ch] foundry-copy">
-                <p>
-                    DOMAIN-SPECIFIC SEMANTIC SEARCH ENGINE AND AUTOMATED COMPLIANCE CHECKER HELPING CIVIL ENGINEERS, CONTRACTORS, AND MSMES QUERY INDIAN BIS/IS CONSTRUCTION STANDARDS IN ENGLISH AND HINDI.
-                </p>
-            </div>
-
-            <div class="flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-[0.04em] foundry-nowrap shrink-0">
-                <span class="border border-[#3a3a3a] rounded-[2.8px] px-2.5 py-1 text-[#efefef]">MULTILINGUAL SEARCH</span>
-                <span class="border border-[#3a3a3a] rounded-[2.8px] px-2.5 py-1 text-[#efefef]">TENDER SPECS</span>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- SPECIMEN 02: TEMP -->
-<section class="w-full pt-8" data-specimen-card>
-    <div class="px-5 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.04em] foundry-nowrap">
-        <div class="flex items-center gap-3">
-            <span class="text-[#efefef]">02 / TEMP</span>
-            <span class="text-[#747474] hidden sm:inline">EPHEMERAL</span>
-        </div>
-        <div class="flex items-center gap-4 text-[#747474]">
-            <span>NEXT.JS / TYPESCRIPT / SUPABASE</span>
-        </div>
-        <div class="flex items-center gap-2">
-            <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank" rel="noopener noreferrer" class="foundry-btn-accent py-1.5 px-3">SOURCE ↗</a>
-            <a href="/stuff" class="foundry-btn-ghost py-1.5 px-3">EXPLORE</a>
-        </div>
-    </div>
-
-    <div class="px-5 lg:px-8 py-10 lg:py-14">
-        <div class="specimen-display foundry-nowrap">
-            <div class="foundry-specimen text-[clamp(3.75rem,12vw,10.5rem)] leading-[0.9] text-[#efefef]">
-                <span class="basement-outlined">TEMP</span><span class="text-[#ff4d00]">.</span>
-            </div>
-        </div>
-
-        <div class="mt-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div class="max-w-[54ch] foundry-copy">
-                <p>
-                    ACCOUNT-FREE ONLINE CLIPBOARD FOR TEMPORARY TEXT AND FILE SHARING WITH 8-CHARACTER ACCESS CODES, SERVER-ENFORCED UTC EXPIRY, AND AUTOMATIC STORAGE CLEANUP.
-                </p>
-            </div>
-
-            <div class="flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-[0.04em] foundry-nowrap shrink-0">
-                <span class="border border-[#3a3a3a] rounded-[2.8px] px-2.5 py-1 text-[#efefef]">DRIZZLE ORM</span>
-                <span class="border border-[#3a3a3a] rounded-[2.8px] px-2.5 py-1 text-[#efefef]">ZERO TRACKING</span>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- SPECIMEN 03: KRITI -->
-<section class="w-full pt-8" data-specimen-card>
-    <div class="px-5 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.04em] foundry-nowrap">
-        <div class="flex items-center gap-3">
-            <span class="text-[#efefef]">03 / KRITI</span>
-            <span class="text-[#747474] hidden sm:inline">AUDIO PLAYER</span>
-        </div>
-        <div class="flex items-center gap-4 text-[#747474]">
-            <span>ANDROID / KOTLIN / EXOPLAYER</span>
-        </div>
-        <div class="flex items-center gap-2">
-            <a href="https://github.com/madhusatyakumarkatta/kriti" target="_blank" rel="noopener noreferrer" class="foundry-btn-accent py-1.5 px-3">SOURCE ↗</a>
-            <a href="/stuff" class="foundry-btn-ghost py-1.5 px-3">EXPLORE</a>
-        </div>
-    </div>
-
-    <div class="px-5 lg:px-8 py-10 lg:py-14">
-        <div class="specimen-display foundry-nowrap">
-            <div class="foundry-specimen text-[clamp(3.75rem,12vw,10.5rem)] leading-[0.9] text-[#efefef]">
-                KRITI<span class="text-[#ff4d00]">.</span>
-            </div>
-        </div>
-
-        <div class="mt-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div class="max-w-[54ch] foundry-copy">
-                <p>
-                    MINIMALIST, OPEN-SOURCE ANDROID MUSIC PLAYER ENGINEERED IN KOTLIN TO ELIMINATE LATENCY AND TELEMETRY BLOAT WITH LOW-POWER BACKGROUND PLAYBACK.
-                </p>
-            </div>
-
-            <div class="flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-[0.04em] foundry-nowrap shrink-0">
-                <span class="border border-[#3a3a3a] rounded-[2.8px] px-2.5 py-1 text-[#efefef]">LOW LATENCY</span>
-                <span class="border border-[#3a3a3a] rounded-[2.8px] px-2.5 py-1 text-[#efefef]">OPEN SOURCE</span>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- FLEXIBLE VISIONBOARD -->
-<section id="visionboard-section" data-editable="false" class="w-full px-5 lg:px-8 py-12 lg:py-16">
-    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 foundry-nowrap">
-        <div>
-            <div class="font-mono text-xs uppercase tracking-[0.04em] text-[#747474]" id="vb-status">
-                05 PINS · 04 THREADS // CURATED ARCHIVE
-            </div>
-            <h2 class="basement-heading text-[28px] md:text-[32px] leading-none text-[#efefef] mt-1">
-                VISIONBOARD<span class="text-[#ff4d00]">.</span>
-            </h2>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.04em]">
-            <button id="vb-add-note" type="button"
-                class="border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
-                + NOTE
-            </button>
-            <div id="vb-edit-tools" class="hidden flex-wrap items-center gap-1.5">
-                <button id="vb-add-goal" type="button"
-                    class="border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
-                    + GOAL
-                </button>
-                <button id="vb-add-quote" type="button"
-                    class="border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
-                    + QUOTE
-                </button>
-                <button id="vb-add-image" type="button"
-                    class="border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
-                    + IMAGE
-                </button>
-                <button id="vb-link-toggle" type="button"
-                    class="vb-toolbar-btn border border-[#2a2a2a] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#ff4d00] transition cursor-pointer">
-                    + THREAD
-                </button>
-                <input id="vb-image-input" type="file" accept="image/*" class="hidden" aria-label="Pin image to visionboard" />
-                <button id="vb-layout-toggle" type="button"
-                    class="hidden lg:inline-flex border border-[#efefef] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#efefef] transition cursor-pointer">
-                    [ MODE: FREE ]
-                </button>
-                <button id="vb-reset" type="button"
-                    class="border border-[#262626] hover:border-[#ff4d00] hover:text-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#747474] transition cursor-pointer">
-                    RESET
-                </button>
-                <button id="vb-lock" type="button"
-                    class="border border-[#ff4d00] rounded-[2.8px] px-2.5 py-1.5 text-[#ff4d00] hover:bg-[#ff4d00] hover:text-[#080808] transition cursor-pointer">
-                    LOCK
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <form id="vb-note-composer" class="hidden mt-4 border border-[#2a2a2a] bg-[#0e0e0e] rounded-[2.8px] p-3.5 max-w-md foundry-nowrap">
-        <div class="flex items-center justify-between gap-2 mb-2 font-mono text-[11px] uppercase tracking-[0.04em] text-[#747474]">
-            <span>ADD NOTE // DRAFT PIN</span>
-            <button id="vb-composer-close" type="button" aria-label="Close note composer"
-                class="text-[#747474] hover:text-[#ff4d00] cursor-pointer px-1">×</button>
-        </div>
-        <div class="flex items-center gap-2">
-            <input id="vb-note-draft" type="text" autocomplete="off" spellcheck="false"
-                placeholder="WRITE A NOTE..."
-                class="flex-1 min-w-0 bg-[#080808] border border-[#262626] focus:border-[#ff4d00] rounded-[2.8px] px-3 py-1.5 font-mono text-xs text-[#efefef] placeholder:text-[#5c5c5c] outline-none" />
-            <button type="submit"
-                class="border border-[#ff4d00] rounded-[2.8px] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.04em] text-[#ff4d00] hover:bg-[#ff4d00] hover:text-[#080808] transition cursor-pointer shrink-0">
-                ADD
-            </button>
-        </div>
-        <div id="vb-composer-msg" class="hidden mt-2 font-mono text-[11px] uppercase tracking-[0.04em] text-[#747474]"></div>
-    </form>
-
-    <div id="vb-stage" class="vb-stage mt-6" data-layout="free" aria-label="Visionboard canvas"></div>
-
-    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.04em] text-[#747474] foundry-nowrap">
-        <span id="vb-hint">PINS &amp; THREADS // CURATED SPECIMEN BOARD</span>
-        <span id="vb-storage-label">READ-ONLY ARCHIVE</span>
-    </div>
-    <script id="vb-initial-data" type="application/json">{{ vb_data | tojson }}</script>
-</section>
-
-<!-- BASEMENT DATA COLUMNS (3-Column Monolithic Bordered Grid) -->
-<section class="w-full px-5 lg:px-8 pb-6">
-    <div class="border border-[#262626] bg-[#080808] grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#262626]">
-        <!-- COLUMN 1: GITHUB CHANGELOG / TIMELINE -->
-        <div class="p-6 lg:p-8 flex flex-col gap-6">
-            <div class="foundry-nowrap flex items-end justify-between gap-2">
-                <div>
-                    <div class="font-mono text-xs uppercase tracking-[0.04em] text-[#747474]">GITHUB // @MADHUSATYAKUMARKATTA</div>
-                    <h3 class="basement-heading text-2xl lg:text-3xl mt-1">Timeline</h3>
-                </div>
-                <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer"
-                    class="font-mono text-[11px] uppercase tracking-[0.04em] text-[#ff4d00] hover:underline">
-                    PROFILE ↗
-                </a>
-            </div>
-
-            <div class="space-y-7 pt-2">
-                <div class="flex gap-5">
-                    <div class="shrink-0 w-20 foundry-nowrap">
-                        <div class="basement-heading text-base text-[#efefef] whitespace-nowrap">DEC '26</div>
-                        <div class="text-lg text-[#ff4d00] mt-1">↳</div>
-                    </div>
-                    <div class="pt-7">
-                        <p class="foundry-copy !text-[12px]">
-                            SHIPPED UPDATES TO <a href="https://github.com/madhusatyakumarkatta/niriksh" target="_blank" rel="noopener noreferrer" class="text-[#efefef] underline decoration-[#ff4d00] underline-offset-4 hover:text-[#ff4d00]">NIRIKSH</a> (FORK OF <code>BYTEMINDS</code>, PUSHED DEC 20) &amp; <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank" rel="noopener noreferrer" class="text-[#efefef] underline decoration-[#ff4d00] underline-offset-4 hover:text-[#ff4d00]">TEMP</a> (PUSHED DEC 26).
-                        </p>
-                        <div class="mt-2 font-mono text-xs uppercase tracking-[0.04em] text-[#747474] foundry-nowrap">2026 · TYPESCRIPT</div>
-                    </div>
-                </div>
-
-                <div class="flex gap-5">
-                    <div class="shrink-0 w-20 foundry-nowrap">
-                        <div class="basement-heading text-base text-[#efefef] whitespace-nowrap">OCT '26</div>
-                        <div class="text-lg text-[#efefef] mt-1">↳</div>
-                    </div>
-                    <div class="pt-7">
-                        <p class="foundry-copy !text-[12px]">
-                            CREATED <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank" rel="noopener noreferrer" class="text-[#efefef] underline decoration-[#efefef]/60 underline-offset-4 hover:text-[#ff4d00]">TEMP</a> (BY DOING) ON OCT 22 AND PROFILE REPO <a href="https://github.com/madhusatyakumarkatta/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="text-[#efefef] underline decoration-[#efefef]/60 underline-offset-4 hover:text-[#ff4d00]">MADHUSATYAKUMARKATTA</a> ON OCT 1.
-                        </p>
-                        <div class="mt-2 font-mono text-xs uppercase tracking-[0.04em] text-[#747474] foundry-nowrap">2026-10 · TYPESCRIPT</div>
-                    </div>
-                </div>
-
-                <div class="flex gap-5">
-                    <div class="shrink-0 w-20 foundry-nowrap">
-                        <div class="basement-heading text-base text-[#efefef] whitespace-nowrap">SEP '26</div>
-                        <div class="text-lg text-[#efefef] mt-1">↳</div>
-                    </div>
-                    <div class="pt-7">
-                        <p class="foundry-copy !text-[12px]">
-                            CREATED <a href="https://github.com/madhusatyakumarkatta/kriti" target="_blank" rel="noopener noreferrer" class="text-[#efefef] underline decoration-[#efefef]/60 underline-offset-4 hover:text-[#ff4d00]">KRITI</a> ON SEP 16 (PUSHED DEC 3) AFTER JOINING GITHUB ON JAN 14, 2026.
-                        </p>
-                        <div class="mt-2 font-mono text-xs uppercase tracking-[0.04em] text-[#747474] foundry-nowrap">2026-09 · KOTLIN</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- COLUMN 2: STATS / CAPABILITIES (Basement 16-point Star ratings) -->
-        <div class="p-6 lg:p-8 flex flex-col gap-6 foundry-nowrap">
-            <div>
-                <div class="font-mono text-xs uppercase tracking-[0.04em] text-[#747474]">STATS</div>
-                <h3 class="basement-heading text-2xl lg:text-3xl mt-1">Stack focus</h3>
-            </div>
-
-            <div class="divide-y divide-[#878787]/60 pt-2">
-                {% set star_svg %}
-                <svg width="24" height="24" viewBox="0 0 61 61" fill="none" aria-hidden="true">
-                    <path d="M30.5 0L32.9222 19.1046L42.9055 2.63686L37.3477 21.075L53.1659 10.0915L40.5892 24.675L59.5072 21.075L42.0861 29.2822L60.8329 33.6881L41.5798 34.1L56.9138 45.75L39.1576 38.2953L48.4275 55.175L35.2385 41.1428L36.8413 60.3335L30.5 42.15L24.1587 60.3335L25.7615 41.1428L12.5725 55.175L21.8424 38.2953L4.08623 45.75L19.4202 34.1L0.167082 33.6881L18.9139 29.2822L1.49278 21.075L20.4108 24.675L7.83408 10.0915L23.6523 21.075L18.0945 2.63686L28.0778 19.1046L30.5 0Z" fill="currentColor" />
+    <!-- Translucent Menubar -->
+    <header class="h-10 3xl:h-12 border-b border-[var(--border-color)] flex items-center px-4 3xl:px-6 gap-4 text-xs 3xl:text-sm font-mono sticky top-0 z-20 os-translucent shrink-0">
+        <a href="/" class="text-[var(--gray)] hover:text-[var(--fg)]" aria-label="Home">~</a>
+        <div class="ml-auto flex items-center gap-1.5">
+            <button type="button" data-theme-toggle class="os-window-btn" aria-label="Toggle theme" title="Toggle theme">
+                <svg data-icon-sun width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
                 </svg>
-                {% endset %}
+                <svg data-icon-moon style="display:none" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+                </svg>
+            </button>
+            <button type="button" data-open-palette class="os-window-btn" aria-label="Search (Cmd+K)" title="Search (⌘K)">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="6.5" cy="6.5" r="5" />
+                    <line x1="10" y1="10" x2="15" y2="15" />
+                </svg>
+            </button>
+            <time id="menubar-clock" class="text-[var(--gray)] tabular-nums ml-1"></time>
+        </div>
+    </header>
 
-                {% set metrics = [
-                    ('Backend & APIs', 5),
-                    ('Full-Stack Web', 5),
-                    ('Applied & Edge AI', 4),
-                    ('Computer Vision', 4)
-                ] %}
-                {% for label, score in metrics %}
-                <div class="py-5 first:pt-2 last:pb-2">
-                    <div class="flex items-center justify-between">
-                        <span class="basement-heading text-base lg:text-lg tracking-tight">{{ label }}</span>
-                        <span class="font-mono text-xs text-[#747474]">{{ score }}/5</span>
-                    </div>
-                    <div class="mt-3 flex items-center gap-2.5">
-                        <span class="text-lg text-[#ff4d00] mr-1">↳</span>
-                        {% for i in range(5) %}
-                            <span class="{% if i < score %}text-[#efefef]{% else %}text-[#efefef] opacity-30{% endif %}">
-                                {{ star_svg | safe }}
-                            </span>
+    <!-- Resting Desktop -->
+    <main id="content" class="flex-1 p-5 sm:p-6 lg:p-8 3xl:p-12 overflow-auto relative">
+        <div class="flex flex-col lg:flex-row gap-8 lg:gap-10 3xl:gap-12 relative z-10 max-w-[1600px] items-start">
+            <!-- Desktop Icon Grid -->
+            <nav class="shrink-0 w-full lg:w-auto" aria-label="Desktop applications" data-windows>
+                <div class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-5 w-fit">
+                    <a href="/about" data-win-title="about" class="group flex flex-col items-center gap-1.5 p-1.5 cursor-pointer">
+                        <div class="h-11 flex items-center opacity-80 group-hover:opacity-100">{{ file_icon | safe }}</div>
+                        <span class="w-[72px] flex justify-center text-xs font-mono"><span class="desktop-icon-label">about</span></span>
+                    </a>
+
+                    <a href="/writing" data-win-title="writing" class="group flex flex-col items-center gap-1.5 p-1.5 cursor-pointer">
+                        <div class="h-11 flex items-center opacity-80 group-hover:opacity-100">{{ folder_icon | safe }}</div>
+                        <span class="w-[72px] flex justify-center text-xs font-mono"><span class="desktop-icon-label">writing</span></span>
+                    </a>
+
+                    <a href="/academia" data-win-title="academia" class="group flex flex-col items-center gap-1.5 p-1.5 cursor-pointer">
+                        <div class="h-11 flex items-center opacity-80 group-hover:opacity-100">{{ folder_icon | safe }}</div>
+                        <span class="w-[72px] flex justify-center text-xs font-mono"><span class="desktop-icon-label">academia</span></span>
+                    </a>
+
+                    <a href="/journal" data-win-title="journal" class="group flex flex-col items-center gap-1.5 p-1.5 cursor-pointer">
+                        <div class="h-11 flex items-center opacity-80 group-hover:opacity-100">{{ folder_icon | safe }}</div>
+                        <span class="w-[72px] flex justify-center text-xs font-mono"><span class="desktop-icon-label">journal</span></span>
+                    </a>
+
+                    <a href="/stuff" data-win-title="projects" class="group flex flex-col items-center gap-1.5 p-1.5 cursor-pointer">
+                        <div class="h-11 flex items-center opacity-80 group-hover:opacity-100">{{ folder_icon | safe }}</div>
+                        <span class="w-[72px] flex justify-center text-xs font-mono"><span class="desktop-icon-label">projects</span></span>
+                    </a>
+
+                    <a href="/timeline" data-win-title="timeline" class="group flex flex-col items-center gap-1.5 p-1.5 cursor-pointer">
+                        <div class="h-11 flex items-center opacity-80 group-hover:opacity-100">
+                            <svg height="44" width="44" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true">
+                                <line x1="3.5" y1="2" x2="3.5" y2="14" />
+                                <circle cx="3.5" cy="4" r="1.4" fill="currentColor" stroke="none" />
+                                <circle cx="3.5" cy="8" r="1.4" fill="currentColor" stroke="none" />
+                                <circle cx="3.5" cy="12" r="1.4" fill="currentColor" stroke="none" />
+                                <line x1="6.5" y1="4" x2="13.5" y2="4" />
+                                <line x1="6.5" y1="8" x2="11.5" y2="8" />
+                                <line x1="6.5" y1="12" x2="13" y2="12" />
+                            </svg>
+                        </div>
+                        <span class="w-[72px] flex justify-center text-xs font-mono"><span class="desktop-icon-label">timeline</span></span>
+                    </a>
+
+                    <a href="/static/pdfs/resume.pdf" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center gap-1.5 p-1.5 cursor-pointer">
+                        <div class="h-11 flex items-center"><div class="relative opacity-80 group-hover:opacity-100">{{ file_icon | safe }}{{ alias_badge | safe }}</div></div>
+                        <span class="w-[72px] flex justify-center text-xs font-mono"><span class="desktop-icon-label">resume</span></span>
+                    </a>
+
+                    <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center gap-1.5 p-1.5 cursor-pointer">
+                        <div class="h-11 flex items-center">
+                            <div class="relative opacity-80 group-hover:opacity-100">
+                                <svg height="40" width="40" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                                    <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.49c-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8a8 8 0 0 0-8-8" />
+                                </svg>
+                                {{ alias_badge | safe }}
+                            </div>
+                        </div>
+                        <span class="w-[72px] flex justify-center text-xs font-mono"><span class="desktop-icon-label">github</span></span>
+                    </a>
+
+                    <a href="https://linkedin.com/in/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center gap-1.5 p-1.5 cursor-pointer">
+                        <div class="h-11 flex items-center">
+                            <div class="relative opacity-80 group-hover:opacity-100">
+                                <svg height="38" width="38" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M20.45 20.45h-3.56v-5.57c0-1.32-.02-3.03-1.85-3.03-1.85 0-2.13 1.44-2.13 2.94v5.66H9.35V9h3.42v1.56h.04a3.8 3.8 0 0 1 3.37-1.85c3.6 0 4.27 2.37 4.27 5.46zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12m1.78 13.02H3.56V9h3.56zM22.22 0H1.78C.8 0 0 .77 0 1.73v20.54C0 23.23.8 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0" />
+                                </svg>
+                                {{ alias_badge | safe }}
+                            </div>
+                        </div>
+                        <span class="w-[72px] flex justify-center text-xs font-mono"><span class="desktop-icon-label">linkedin</span></span>
+                    </a>
+
+                    <a href="https://www.instagram.com/maaveyyy/" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center gap-1.5 p-1.5 cursor-pointer">
+                        <div class="h-11 flex items-center">
+                            <div class="relative opacity-80 group-hover:opacity-100">
+                                <svg height="38" width="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                                </svg>
+                                {{ alias_badge | safe }}
+                            </div>
+                        </div>
+                        <span class="w-[72px] flex justify-center text-xs font-mono"><span class="desktop-icon-label">ig</span></span>
+                    </a>
+
+                    <a href="mailto:kmadhusatyakumar@gmail.com" class="group flex flex-col items-center gap-1.5 p-1.5 cursor-pointer">
+                        <div class="h-11 flex items-center">
+                            <div class="relative opacity-80 group-hover:opacity-100">
+                                <svg height="40" width="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                                </svg>
+                                {{ alias_badge | safe }}
+                            </div>
+                        </div>
+                        <span class="w-[72px] flex justify-center text-xs font-mono"><span class="desktop-icon-label">email</span></span>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Balanced Two-Column Desktop Widgets -->
+            <aside class="flex-1 min-w-0 w-full grid grid-cols-1 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-6 items-start">
+                <!-- Left Column: writing/ stacked cleanly over timeline/ -->
+                <div class="flex flex-col gap-6 min-w-0">
+                    <!-- Writing Widget -->
+                    <section class="border border-[var(--border-color)] rounded-lg overflow-hidden font-mono text-xs 3xl:text-sm text-[var(--gray)]">
+                        <h2 class="px-4 py-2.5 border-b border-[var(--border-color)] bg-[var(--lightest-gray)] text-[var(--fg)] font-normal flex items-center justify-between gap-2">
+                            <span>writing/</span>
+                            <span class="text-[11px] text-[var(--gray)] tabular-nums">{{ posts | length }}</span>
+                        </h2>
+                        <div data-windows>
+                            {% for year, entries in post_groups %}
+                            <h3 class="px-4 pt-3 pb-1 text-[var(--gray)] font-normal">{{ year }}/</h3>
+                            <ul>
+                                {% for post in entries %}
+                                <li>
+                                    <a href="{{ post.url }}" data-win-title="{{ post.title }}" class="px-4 py-2 md:py-1.5 flex items-baseline gap-3.5 font-mono text-sm hover:bg-[var(--lighter-gray)] transition-colors">
+                                        <span class="shrink-0 text-xs text-[var(--gray)] tabular-nums w-[42px]">
+                                            {% if post.date %}{{ post.date[5:] }}{% else %}—{% endif %}
+                                        </span>
+                                        <div class="min-w-0 flex-1">
+                                            <span class="text-[var(--fg)]">{{ post.title }}</span>
+                                            <span class="text-xs text-[var(--gray)] ml-1.5 whitespace-nowrap">{{ post.section }}</span>
+                                            {% if post.status %}
+                                                <span class="os-tag os-tag-progress ml-1.5">{{ post.status }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </a>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% endfor %}
+                        </div>
+                        <a href="/writing" data-win-title="writing" data-windows class="flex justify-between mt-2 px-4 py-2.5 border-t border-[var(--border-color)] hover:text-[var(--fg)] hover:bg-[var(--lighter-gray)] transition-colors">
+                            <span>{{ posts | length }} of {{ posts | length }}</span>
+                            <span>all writing →</span>
+                        </a>
+                    </section>
+
+                    <!-- GitHub Timeline Widget -->
+                    <section class="border border-[var(--border-color)] rounded-lg overflow-hidden font-mono text-xs 3xl:text-sm text-[var(--gray)]">
+                        <h2 class="px-4 py-2.5 border-b border-[var(--border-color)] bg-[var(--lightest-gray)] text-[var(--fg)] font-normal flex items-center justify-between gap-2">
+                            <span>timeline/</span>
+                            <span class="text-[11px] text-[var(--gray)] truncate">@{{ timeline_stats.username }}</span>
+                        </h2>
+                        <ul class="os-tl-list py-1.5">
+                            {% for ev in timeline[:6] %}
+                            <li>
+                                <a href="{{ ev.url }}" target="_blank" rel="noopener noreferrer" class="os-tl-row px-4 py-1.5 font-mono text-sm hover:bg-[var(--lighter-gray)] transition-colors">
+                                    <span class="os-tl-marker {% if ev.kind in ('create', 'join') %}is-solid{% endif %}" aria-hidden="true"></span>
+                                    <div class="min-w-0 flex-1 flex items-baseline justify-between gap-3">
+                                        <div class="min-w-0 flex items-baseline gap-2.5">
+                                            <span class="shrink-0 text-xs text-[var(--gray)] tabular-nums w-[42px]">{{ ev.date[5:] }}</span>
+                                            <span class="text-[var(--fg)] truncate text-[13px]">{{ ev.title }}</span>
+                                        </div>
+                                        <span class="shrink-0 text-[11px] text-[var(--gray)] hidden sm:inline">
+                                            {% if ev.lang %}{{ ev.lang }}{% else %}{{ ev.kind }}{% endif %}
+                                        </span>
+                                    </div>
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        <a href="/timeline" data-win-title="timeline" data-windows class="flex justify-between px-4 py-2.5 border-t border-[var(--border-color)] hover:text-[var(--fg)] hover:bg-[var(--lighter-gray)] transition-colors">
+                            <span class="tabular-nums">{{ timeline_stats.contributions }} contributions · {{ timeline_stats.active_days }}d</span>
+                            <span>full timeline →</span>
+                        </a>
+                    </section>
+                </div>
+
+                <!-- Right Column: Projects Widget -->
+                <section class="min-w-0 border border-[var(--border-color)] rounded-lg overflow-hidden font-mono text-xs 3xl:text-sm text-[var(--gray)]">
+                    <h2 class="px-4 py-2.5 border-b border-[var(--border-color)] bg-[var(--lightest-gray)] text-[var(--fg)] font-normal flex items-center justify-between gap-2">
+                        <span>projects/</span>
+                        <span class="text-[11px] text-[var(--gray)] tabular-nums">{{ projects | length }}</span>
+                    </h2>
+                    <ul class="pt-1">
+                        {% for project in projects %}
+                        <li>
+                            <a href="{{ project.link }}" target="_blank" rel="noopener noreferrer" class="block px-4 py-2.5 font-mono text-sm hover:bg-[var(--lighter-gray)] transition-colors">
+                                <div class="flex items-baseline justify-between gap-3 mb-0.5">
+                                    <div class="min-w-0 flex items-center gap-2 flex-wrap">
+                                        <span class="font-semibold text-[var(--link)]">{{ project.name }}</span>
+                                        {% if project.status %}
+                                            <span class="os-tag os-tag-progress">{{ project.status }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <span class="shrink-0 text-[11px] text-[var(--gray)]">
+                                        {% if project.tech %}{{ project.tech[0] }}{% endif %}
+                                    </span>
+                                </div>
+                                <p class="font-sans text-xs text-[var(--gray)] leading-relaxed">{{ project.desc }}</p>
+                            </a>
+                        </li>
                         {% endfor %}
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
+                    </ul>
+                    <a href="/stuff" data-win-title="projects" data-windows class="flex justify-between mt-1 px-4 py-2.5 border-t border-[var(--border-color)] hover:text-[var(--fg)] hover:bg-[var(--lighter-gray)] transition-colors">
+                        <span>{{ projects | length }} of {{ projects | length }}</span>
+                        <span>all projects →</span>
+                    </a>
+                </section>
+            </aside>
         </div>
+    </main>
 
-        <!-- COLUMN 3: PUBLIC REPOSITORIES 01-03 -->
-        <div class="p-6 lg:p-8 flex flex-col justify-between gap-6">
-            <div class="foundry-nowrap">
-                <div class="font-mono text-xs uppercase tracking-[0.04em] text-[#747474]">#PUBLIC // 01–03</div>
-                <h3 class="basement-heading text-2xl lg:text-3xl mt-1">Repositories</h3>
-            </div>
-
-            <div class="divide-y divide-[#3a3a3a] grow">
-                <div class="py-4 first:pt-1">
-                    <div class="flex items-center justify-between gap-2 foundry-nowrap">
-                        <a href="https://github.com/madhusatyakumarkatta/kriti" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-lg">
-                            <span>01 · KRITI</span>
-                            <svg width="11" height="11" viewBox="0 0 19 19" fill="none" aria-hidden="true"><path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" /></svg>
-                        </a>
-                        <span class="font-mono text-[11px] text-[#747474]">KOTLIN</span>
-                    </div>
-                    <p class="mt-2 foundry-copy !text-[12px]">↳ LOW-LATENCY OPEN-SOURCE ANDROID MUSIC PLAYER.</p>
-                </div>
-
-                <div class="py-4">
-                    <div class="flex items-center justify-between gap-2 foundry-nowrap">
-                        <a href="https://github.com/madhusatyakumarkatta/temp" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-lg">
-                            <span>02 · TEMP</span>
-                            <svg width="11" height="11" viewBox="0 0 19 19" fill="none" aria-hidden="true"><path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" /></svg>
-                        </a>
-                        <span class="font-mono text-[11px] text-[#747474]">TYPESCRIPT</span>
-                    </div>
-                    <p class="mt-2 foundry-copy !text-[12px]">↳ ACCOUNT-FREE EPHEMERAL CLIPBOARD &amp; FILE SHARING.</p>
-                </div>
-
-                <div class="py-4 last:pb-1">
-                    <div class="flex items-center justify-between gap-2 foundry-nowrap">
-                        <a href="https://github.com/madhusatyakumarkatta/niriksh" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-lg">
-                            <span>03 · NIRIKSH</span>
-                            <svg width="11" height="11" viewBox="0 0 19 19" fill="none" aria-hidden="true"><path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" /></svg>
-                        </a>
-                        <span class="font-mono text-[11px] text-[#747474]">TYPESCRIPT</span>
-                    </div>
-                    <p class="mt-2 foundry-copy !text-[12px]">↳ MULTILINGUAL BIS/IS CONSTRUCTION STANDARDS SEARCH.</p>
-                </div>
-            </div>
-
-            <div class="pt-3 foundry-nowrap">
-                <a href="/stuff" class="foundry-btn-accent w-full">ALL 03 PROJECTS →</a>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- WIDE 8x8 BAYER SCULPTURE BAND -->
-<section id="foundry-banner-section" class="w-full px-5 lg:px-8 py-6 lg:py-8">
-    <div id="foundry-banner-stage"
-        class="relative w-full h-[240px] sm:h-[310px] lg:h-[360px] bg-[#080808] overflow-hidden cursor-grab active:cursor-grabbing select-none">
-        <canvas id="foundry-banner-canvas" class="block w-full h-full"></canvas>
-    </div>
-</section>
-{% endblock content %}
+    <!-- Floating desktop window mount -->
+    <div id="desktop-windows" aria-live="polite"></div>
+</div>
+{% endblock shell %}
