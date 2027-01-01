@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}about{% endblock title %}
+{% block breadcrumbs %}
+    <span class="shrink-0">/</span>
+    <a href="/about" class="text-[var(--fg)] shrink-0">about</a>
+{% endblock breadcrumbs %}
+{% block meta %}
+    <meta name="description" content="About Madhu Satyakumar — CS undergrad at Amrita Amaravati, software developer, and builder." />
+    <meta property="og:title" content="About | Madhu Satyakumar" />
+    <meta property="og:description" content="About Madhu Satyakumar — CS undergrad, software developer, and builder." />
+{% endblock meta %}
+{% block content %}
+<article class="max-w-3xl mx-auto">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-6 mb-8">
+        <img
+            src="/static/images/portrait.jpg?v=2"
+            alt="Madhu Satyakumar"
+            class="w-20 h-20 rounded-full object-cover object-center border border-[var(--border-color)] shrink-0"
+        />
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-mono font-bold text-[var(--article-color)]">Madhu Satyakumar</h1>
+            <p class="mt-1 font-mono text-sm text-[var(--gray)]">CS undergrad @ Amrita Amaravati (2025–2029) · Software Developer</p>
+        </div>
+    </div>
+
+    <div class="markdown-content">
+        <p>
+            I don't like staying in one lane, so I write code for a bit of everything — scalable backends, full-stack web apps, applied AI, and the occasional systems experiment.
+        </p>
+        <p>
+            Currently studying computer science at Amrita Vishwa Vidyapeetham (Amaravati), exploring where traditional software engineering meets machine learning — lately tinkering with edge AI, computer vision, and pre-alpha programming languages.
+        </p>
+        <p>
+            Open to high-impact collaborations and interesting problems. You can reach me at
+            <a href="mailto:kmadhusatyakumar@gmail.com">kmadhusatyakumar@gmail.com</a>.
+        </p>
+
+        <h2>Elsewhere</h2>
+        <ul>
+            <li><a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer">GitHub</a> — code and open-source projects</li>
+            <li><a href="https://linkedin.com/in/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer">LinkedIn</a> — experience and updates</li>
+            <li><a href="https://www.instagram.com/maaveyyy/" target="_blank" rel="noopener noreferrer">Instagram</a> — life outside the terminal</li>
+            <li><a href="/static/pdfs/resume.pdf" target="_blank" rel="noopener noreferrer">Resume (PDF)</a> — one-page overview</li>
+        </ul>
+    </div>
+</article>
+{% endblock content %}

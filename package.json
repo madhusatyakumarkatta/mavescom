@@ -1,7 +1,6 @@
 {
   "name": "madhu-satyakumar-portfolio",
   "version": "1.0.0",
-  "main": "index.js",
   "scripts": {
     "dev": "python dev_server.py",
     "build:css": "npx @tailwindcss/cli -i ./static/input.css -o ./static/style.css",

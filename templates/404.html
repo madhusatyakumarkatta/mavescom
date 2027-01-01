@@ -1,21 +1,15 @@
 {% extends "base.html" %}
 {% block title %}404{% endblock title %}
-{% block header_path %}ERROR // 404{% endblock header_path %}
-{% block head %}{{ super() }}{% endblock head %}
+{% block breadcrumbs %}
+    <span class="shrink-0">/</span>
+    <span class="text-[var(--fg)] shrink-0">404</span>
+{% endblock breadcrumbs %}
 {% block content %}
-<div class="px-5 lg:px-8 py-14">
-    <div class="font-mono text-xs uppercase tracking-[0.06em] text-[#747474] mb-4 foundry-nowrap">
-        ERR // SPECIMEN NOT FOUND
-    </div>
-    <h1 class="foundry-specimen text-[clamp(5rem,18vw,14rem)] leading-[0.88] text-[#efefef] foundry-nowrap">
-        404<span class="text-[#ff4d00]">.</span>
-    </h1>
-    <p class="mt-6 max-w-[44ch] text-[15px] md:text-[16px] leading-[1.5] text-[#efefef]">
-        Welp, that’s funny — that route does not exist in this directory.
+<div class="max-w-3xl mx-auto py-8">
+    <h1 class="text-3xl font-mono font-bold mb-6 text-[var(--fg)]">404</h1>
+    <p class="text-[var(--gray)]">
+        That page does not exist.
+        <a href="/" class="text-[var(--link)] hover:underline">Go home</a>.
     </p>
-    <div class="mt-6 flex gap-2 foundry-nowrap">
-        <a href="/" class="foundry-btn-accent">RETURN ARCHIVE →</a>
-        <a href="/search" class="foundry-btn-ghost">SEARCH</a>
-    </div>
 </div>
 {% endblock content %}

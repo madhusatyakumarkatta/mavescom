@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock title %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-8">
+        <h1 class="text-2xl sm:text-3xl font-mono font-bold text-[var(--article-color)]">{{ title }}/</h1>
+        {% if subtitle %}
+            <p class="mt-2 text-sm text-[var(--gray)]">{{ subtitle }}</p>
+        {% endif %}
+    </div>
+
+    {% for group_name, entries in groups %}
+    <section class="mb-8">
+        <h2 class="font-mono text-sm mb-2 text-[var(--gray)]">{{ group_name }}/</h2>
+        <ul class="-mx-4">
+            {% for post in entries %}
+            <li>
+                <a href="{{ post.url }}" class="px-4 py-2.5 md:py-1.5 flex items-baseline gap-4 font-mono text-sm hover:bg-[var(--lighter-gray)] transition-colors rounded-sm">
+                    <span class="shrink-0 text-xs text-[var(--gray)] tabular-nums w-[82px]">
+                        {% if post.date %}{{ post.date }}{% else %}undated{% endif %}
+                    </span>
+                    <div class="min-w-0">
+                        <span class="text-[var(--fg)]">{{ post.title }}</span>
+                        {% if title == 'writing' %}
+                            <span class="text-xs text-[var(--gray)] ml-1.5 whitespace-nowrap">{{ post.section }}</span>
+                        {% endif %}
+                        {% if post.status %}
+                            <span class="os-tag os-tag-progress ml-1.5">{{ post.status }}</span>
+                        {% endif %}
+                    </div>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% else %}
+    <p class="font-mono text-sm text-[var(--gray)]">empty directory.</p>
+    {% endfor %}
+
+    <div class="mt-10 pt-5 border-t border-[var(--border-color)] font-mono text-xs text-[var(--gray)] flex items-center justify-between">
+        <span>{{ total }} {% if total == 1 %}entry{% else %}entries{% endif %}</span>
+        <a href="/" class="hover:text-[var(--fg)]">← desktop</a>
+    </div>
+</div>
+{% endblock content %}

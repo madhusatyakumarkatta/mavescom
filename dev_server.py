@@ -1,9 +1,8 @@
 import os
 import re
 import json
+import time
 import yaml
-import hmac
-import hashlib
 from pathlib import Path
 from typing import List, Dict, Any, Tuple
 from urllib.parse import quote, unquote, urlsplit
@@ -21,251 +20,7 @@ BASE_DIR = Path(__file__).resolve().parent
 CONTENT_DIR = BASE_DIR / "content"
 STATIC_DIR = BASE_DIR / "static"
 TEMPLATES_DIR = BASE_DIR / "templates"
-VISIONBOARD_FILE = BASE_DIR / "visionboard.json"
-
-DEFAULT_VISIONBOARD: Dict[str, Any] = {
-    "layout": "free",
-    "nextId": 6,
-    "cards": [
-        {
-            "id": 1,
-            "kind": "quote",
-            "label": "01 // NORTH STAR",
-            "tone": "bone",
-            "span": 6,
-            "x": 24,
-            "y": 28,
-            "w": 460,
-            "h": 220,
-            "z": 2,
-            "title": "SHIP SYSTEMS THAT OUTLIVE THE HYPE.",
-            "body": "SUB-100MS LATENCY · CLEAN ARCHITECTURE · ZERO BLOAT",
-        },
-        {
-            "id": 2,
-            "kind": "goals",
-            "label": "02 // 2026 TARGETS",
-            "tone": "ember",
-            "span": 6,
-            "x": 520,
-            "y": 28,
-            "w": 430,
-            "h": 250,
-            "z": 3,
-            "title": "EXECUTION QUEUE",
-            "tasks": [
-                {"text": "SHIP EDGE-AI FALL DETECTION PIPELINE", "done": False},
-                {"text": "SCALE NIRIKSH & TEMP IN PRODUCTION", "done": False},
-                {"text": "REBUILD MAVESCOM IN FOUNDRY DARK", "done": True},
-            ],
-        },
-        {
-            "id": 3,
-            "kind": "note",
-            "label": "03 // PRINCIPLE",
-            "tone": "dark",
-            "span": 4,
-            "x": 24,
-            "y": 282,
-            "w": 315,
-            "h": 190,
-            "z": 1,
-            "title": "FIRST PRINCIPLES",
-            "body": "SOLVE REAL BOTTLENECKS. KEEP INTERFACES SHARP, CODE MODULAR, AND EVERY BENCHMARK MEASURABLE.",
-        },
-        {
-            "id": 4,
-            "kind": "note",
-            "label": "04 // RESEARCH LANE",
-            "tone": "dark",
-            "span": 4,
-            "x": 368,
-            "y": 308,
-            "w": 310,
-            "h": 185,
-            "z": 4,
-            "title": "APPLIED VISION + BACKENDS",
-            "body": "BRIDGING DISTRIBUTED APIS WITH REAL-TIME COMPUTER VISION & MULTILINGUAL RETRIEVAL.",
-        },
-        {
-            "id": 5,
-            "kind": "quote",
-            "label": "05 // MANTRA",
-            "tone": "dark",
-            "span": 4,
-            "x": 702,
-            "y": 308,
-            "w": 252,
-            "h": 185,
-            "z": 5,
-            "title": "BUILD DAILY.",
-            "body": "AMRITA CSE // 2025–2029",
-        },
-    ],
-    "threads": [
-        {"id": "t1", "from": 1, "to": 2, "color": "ember"},
-        {"id": "t2", "from": 1, "to": 3, "color": "ember"},
-        {"id": "t3", "from": 2, "to": 4, "color": "ember"},
-        {"id": "t4", "from": 4, "to": 5, "color": "bone"},
-    ],
-}
-
-def load_visionboard_data() -> Dict[str, Any]:
-    if VISIONBOARD_FILE.is_file():
-        try:
-            data = json.loads(VISIONBOARD_FILE.read_text(encoding="utf-8"))
-            if isinstance(data, dict) and isinstance(data.get("cards"), list) and data["cards"]:
-                if not isinstance(data.get("threads"), list):
-                    data["threads"] = []
-                return data
-        except Exception:
-            pass
-    return json.loads(json.dumps(DEFAULT_VISIONBOARD))
-
-def is_local_owner(request) -> bool:
-    client_host = request.client.host if request.client else ""
-    req_host = (request.headers.get("host") or "").split(":")[0].lower()
-    is_loopback = client_host in ("127.0.0.1", "::1", "localhost")
-    is_local_hdr = req_host in ("127.0.0.1", "localhost", "[::1]")
-    return is_loopback and is_local_hdr and ("x-forwarded-for" not in request.headers)
-
-VISIONBOARD_PASS_SHA256 = os.environ.get(
-    "VISIONBOARD_PASS_SHA256",
-    "8e704a78f4e44e67746d847e1ed73dcf64c6cdb73567552fea927ac74f75afad",
-)
-MAX_VISIONBOARD_BYTES = 2 * 1024 * 1024
-_RASTER_DATA_URI_RE = re.compile(r"^data:image/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$")
-_LOCAL_ASSET_RE = re.compile(r"^/static/[A-Za-z0-9._/\-]+$")
-
-def verify_unlock_header(request) -> bool:
-    raw = (request.headers.get("x-vb-unlock") or "").strip().lower()
-    if not raw or len(raw) > 128:
-        return False
-    digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
-    return hmac.compare_digest(digest, VISIONBOARD_PASS_SHA256)
-
-def is_local_same_origin(request) -> bool:
-    for hdr in ("origin", "referer"):
-        val = (request.headers.get(hdr) or "").strip()
-        if not val:
-            continue
-        parsed = urlsplit(val)
-        host = (parsed.hostname or "").lower()
-        if parsed.scheme not in ("http", "https") or host not in ("127.0.0.1", "localhost", "::1"):
-            return False
-    return True
-
-def _safe_img_src(src: Any) -> str:
-    if not isinstance(src, str):
-        return ""
-    s = src.strip()
-    if len(s) > 1_500_000:
-        return ""
-    if _RASTER_DATA_URI_RE.match(s):
-        return s
-    if _LOCAL_ASSET_RE.match(s) and ".." not in s:
-        return s
-    return ""
-
-def sanitize_visionboard_payload(payload: Any) -> Dict[str, Any] | None:
-    if not isinstance(payload, dict) or not isinstance(payload.get("cards"), list):
-        return None
-    layout = payload.get("layout", "free")
-    if layout not in ("free", "grid"):
-        layout = "free"
-    try:
-        next_id = max(1, min(100_000, int(payload.get("nextId", 1))))
-    except (TypeError, ValueError):
-        next_id = 1
-
-    clean_cards: List[Dict[str, Any]] = []
-    valid_ids = set()
-    for raw in payload["cards"][:60]:
-        if not isinstance(raw, dict):
-            continue
-        try:
-            cid = max(1, min(100_000, int(raw.get("id", 0))))
-        except (TypeError, ValueError):
-            continue
-        kind = raw.get("kind", "note")
-        if kind not in ("note", "goals", "quote", "image"):
-            kind = "note"
-        tone = raw.get("tone", "dark")
-        if tone not in ("dark", "ember", "bone"):
-            tone = "dark"
-        try:
-            span = int(raw.get("span", 4))
-        except (TypeError, ValueError):
-            span = 4
-        if span not in (4, 6, 8, 12):
-            span = 4
-
-        def _num(key: str, default: int, lo: int, hi: int) -> int:
-            try:
-                return max(lo, min(hi, int(round(float(raw.get(key, default))))))
-            except (TypeError, ValueError):
-                return default
-
-        card: Dict[str, Any] = {
-            "id": cid,
-            "kind": kind,
-            "label": str(raw.get("label") or "PIN")[:80],
-            "tone": tone,
-            "span": span,
-            "x": _num("x", 24, 0, 2400),
-            "y": _num("y", 28, 0, 4000),
-            "w": _num("w", 320, 180, 1400),
-            "h": _num("h", 190, 100, 1200),
-            "z": _num("z", 1, 1, 10000),
-        }
-        if "title" in raw and raw["title"] is not None:
-            card["title"] = str(raw["title"])[:240]
-        if "body" in raw and raw["body"] is not None:
-            card["body"] = str(raw["body"])[:600]
-        if kind == "goals":
-            raw_tasks = raw.get("tasks") if isinstance(raw.get("tasks"), list) else []
-            card["tasks"] = [
-                {
-                    "text": str(t.get("text") or "NEW TARGET")[:200],
-                    "done": bool(t.get("done", False)),
-                }
-                for t in raw_tasks[:30]
-                if isinstance(t, dict)
-            ]
-        elif kind == "image":
-            card["src"] = _safe_img_src(raw.get("src", ""))
-
-        clean_cards.append(card)
-        valid_ids.add(cid)
-
-    clean_threads: List[Dict[str, Any]] = []
-    raw_threads = payload.get("threads") if isinstance(payload.get("threads"), list) else []
-    for raw_t in raw_threads[:120]:
-        if not isinstance(raw_t, dict):
-            continue
-        try:
-            src_id = int(raw_t.get("from", 0))
-            dst_id = int(raw_t.get("to", 0))
-        except (TypeError, ValueError):
-            continue
-        if src_id == dst_id or src_id not in valid_ids or dst_id not in valid_ids:
-            continue
-        color = raw_t.get("color", "ember")
-        if color not in ("ember", "bone"):
-            color = "ember"
-        clean_threads.append({
-            "id": str(raw_t.get("id") or f"t_{src_id}_{dst_id}")[:64],
-            "from": src_id,
-            "to": dst_id,
-            "color": color,
-        })
-
-    return {
-        "layout": layout,
-        "nextId": next_id,
-        "cards": clean_cards,
-        "threads": clean_threads,
-    }
+SITE_URL = os.environ.get("SITE_URL", "https://mavescom.vercel.app").rstrip("/")
 
 md_parser = MarkdownIt("commonmark", {"html": False})
 
@@ -284,6 +39,7 @@ def tera_default(val, default_value="", value=None, boolean=False):
 
 jinja_env.filters["default"] = tera_default
 jinja_env.filters["json_encode"] = json.dumps
+jinja_env.globals["site_url"] = SITE_URL
 
 PROJECTS_DATA = [
     {
@@ -315,93 +71,302 @@ PROJECTS_DATA = [
             },
             {
                 "name": "mavescom",
-                "desc": "Personal digital archive, writing workbench, and editable visionboard built with Starlette, Jinja2, Tailwind CSS, and static generation for Vercel.",
+                "desc": "Personal desktop-style website, writing archive, and static site built with Starlette, Jinja2, Tailwind CSS, and deployed on Vercel.",
                 "tech": ["javascript", "python", "tailwindcss"],
                 "link": "https://github.com/madhusatyakumarkatta/mavescom"
-            },
-            {
-                "name": "ystack",
-                "desc": "Work-in-progress project listed as under-progress on GitHub.",
-                "tech": [],
-                "status": "in progress",
-                "link": "https://github.com/madhusatyakumarkatta/ystack"
             }
         ]
     }
 ]
 
-def build_file_tree(base_path: Path, rel_path: Path = Path(""), depth: int = 0) -> List[Dict[str, Any]]:
-    full_path = base_path / rel_path
-    nodes = []
-    if not full_path.exists():
-        return nodes
+TIMELINE_STATS = {
+    "username": "madhusatyakumarkatta",
+    "profile_url": "https://github.com/madhusatyakumarkatta",
+    "joined": "2026-01-14",
+    "public_repos": 6,
+    "followers": 12,
+    "contributions": 330,
+    "active_days": 67,
+    "updated": "2027-01-02",
+}
 
-    for entry in full_path.iterdir():
-        if entry.name.startswith("."):
+TIMELINE_DATA: List[Dict[str, str]] = [
+    {
+        "date": "2027-01-01",
+        "kind": "push",
+        "title": "pushed to mavescom",
+        "detail": "com itself ig.",
+        "lang": "JavaScript",
+        "url": "https://github.com/madhusatyakumarkatta/mavescom",
+    },
+    {
+        "date": "2026-12-31",
+        "kind": "push",
+        "title": "pushed to niriksh",
+        "detail": "forked BIS/IS standards search engine",
+        "lang": "Python",
+        "url": "https://github.com/madhusatyakumarkatta/niriksh",
+    },
+    {
+        "date": "2026-12-31",
+        "kind": "push",
+        "title": "pushed to madhusatyakumarkatta",
+        "detail": "profile README",
+        "lang": "",
+        "url": "https://github.com/madhusatyakumarkatta/madhusatyakumarkatta",
+    },
+    {
+        "date": "2026-12-30",
+        "kind": "push",
+        "title": "pushed to goblin",
+        "detail": "terminal ai agent",
+        "lang": "Python",
+        "url": "https://github.com/madhusatyakumarkatta/goblin",
+    },
+    {
+        "date": "2026-12-29",
+        "kind": "create",
+        "title": "created goblin",
+        "detail": "terminal ai agent",
+        "lang": "Python",
+        "url": "https://github.com/madhusatyakumarkatta/goblin",
+    },
+    {
+        "date": "2026-12-26",
+        "kind": "push",
+        "title": "pushed to temp",
+        "detail": "by doing",
+        "lang": "TypeScript",
+        "url": "https://github.com/madhusatyakumarkatta/temp",
+    },
+    {
+        "date": "2026-12-03",
+        "kind": "fork",
+        "title": "forked niriksh",
+        "detail": "BIS standards recommendation engine",
+        "lang": "Python",
+        "url": "https://github.com/madhusatyakumarkatta/niriksh",
+    },
+    {
+        "date": "2026-12-03",
+        "kind": "push",
+        "title": "pushed to kriti",
+        "detail": "open-source Android music player",
+        "lang": "Kotlin",
+        "url": "https://github.com/madhusatyakumarkatta/kriti",
+    },
+    {
+        "date": "2026-11-01",
+        "kind": "create",
+        "title": "created mavescom",
+        "detail": "com itself ig.",
+        "lang": "JavaScript",
+        "url": "https://github.com/madhusatyakumarkatta/mavescom",
+    },
+    {
+        "date": "2026-10-22",
+        "kind": "create",
+        "title": "created temp",
+        "detail": "by doing",
+        "lang": "TypeScript",
+        "url": "https://github.com/madhusatyakumarkatta/temp",
+    },
+    {
+        "date": "2026-10-01",
+        "kind": "create",
+        "title": "created madhusatyakumarkatta",
+        "detail": "GitHub profile README",
+        "lang": "",
+        "url": "https://github.com/madhusatyakumarkatta/madhusatyakumarkatta",
+    },
+    {
+        "date": "2026-09-16",
+        "kind": "create",
+        "title": "created kriti",
+        "detail": "Android music player in Kotlin",
+        "lang": "Kotlin",
+        "url": "https://github.com/madhusatyakumarkatta/kriti",
+    },
+    {
+        "date": "2026-01-14",
+        "kind": "join",
+        "title": "joined GitHub",
+        "detail": "@madhusatyakumarkatta",
+        "lang": "",
+        "url": "https://github.com/madhusatyakumarkatta",
+    },
+]
+
+
+from fetch_github_timeline import (
+    TIMELINE_FILE,
+    load_timeline_file,
+    fetch_timeline,
+)
+
+_TIMELINE_CACHE: Dict[str, Any] = {"ts": 0.0, "data": None}
+_TIMELINE_TTL_SECONDS = 900  # 15 minutes
+
+
+def get_live_github_data() -> Dict[str, Any]:
+    now = time.time()
+    cached = _TIMELINE_CACHE["data"]
+    if cached and (now - _TIMELINE_CACHE["ts"]) < _TIMELINE_TTL_SECONDS:
+        return cached
+
+    fallback_projects = [p for cat in enrich_projects(PROJECTS_DATA) for p in cat["array"]]
+    base = load_timeline_file(TIMELINE_FILE)
+    if base is None:
+        base = {
+            "events": TIMELINE_DATA,
+            "stats": TIMELINE_STATS,
+            "projects": fallback_projects,
+        }
+    elif "projects" not in base:
+        base = {**base, "projects": fallback_projects}
+    if os.environ.get("TIMELINE_AUTO_FETCH", "1") != "0":
+        fresh = fetch_timeline(base)
+        if fresh:
+            base = fresh
+    _TIMELINE_CACHE["ts"] = now
+    _TIMELINE_CACHE["data"] = base
+    return base
+
+
+def get_live_timeline() -> Tuple[List[Dict[str, str]], Dict[str, Any]]:
+    data = get_live_github_data()
+    return data["events"], data["stats"]
+
+
+def get_live_projects_data() -> List[Dict[str, Any]]:
+    data = get_live_github_data()
+    items = data.get("projects") or []
+    return [{"type": "Public Repositories", "array": items}]
+
+
+def group_timeline_by_year(events: List[Dict[str, str]]) -> List[Tuple[str, List[Dict[str, str]]]]:
+    groups: Dict[str, List[Dict[str, str]]] = {}
+    for ev in events:
+        y = ev.get("date", "")[:4] or "other"
+        groups.setdefault(y, []).append(ev)
+    return [(y, groups[y]) for y in sorted(groups.keys(), reverse=True)]
+
+
+def make_excerpt(body: str, limit: int = 155) -> str:
+    text = re.sub(r"```.*?```", " ", body, flags=re.S)
+    text = re.sub(r"!\[[^\]]*\]\([^)]+\)", " ", text)
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    text = re.sub(r"[#*`>_\-~|]+", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0].rstrip(".,;:") + "..."
+
+
+def build_sitemap_xml(content_dir: Path) -> str:
+    urls = ["/", "/about", "/writing", "/stuff", "/timeline"]
+    for sec in get_sections(content_dir):
+        urls.append(f"/{sec}")
+    for post in collect_posts(content_dir):
+        urls.append(post["url"])
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u in urls:
+        lines.append(f"  <url><loc>{SITE_URL}{u}</loc></url>")
+    lines.append("</urlset>")
+    return "\n".join(lines) + "\n"
+
+
+def build_robots_txt() -> str:
+    return f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n"
+
+
+def _format_date(val: Any) -> Tuple[str, str]:
+    if not val:
+        return "", ""
+    s = str(val).strip()
+    if not s or s.lower() == "none" or s.lower() == "null":
+        return "", ""
+    return s[:10], s[:10]
+
+
+def _host_of(url: str) -> str:
+    if not url or url.startswith("/"):
+        return ""
+    host = urlsplit(url).netloc
+    return host[4:] if host.startswith("www.") else host
+
+
+def collect_posts(content_dir: Path, section: str | None = None) -> List[Dict[str, Any]]:
+    posts: List[Dict[str, Any]] = []
+    if not content_dir.exists():
+        return posts
+    for md_file in sorted(content_dir.rglob("*.md")):
+        rel_path = md_file.relative_to(content_dir)
+        if any(part.startswith(".") for part in rel_path.parts):
             continue
-        rel = rel_path / entry.name
-        path_str = str(rel).replace("\\", "/")
-
-        if entry.is_dir():
-            children = build_file_tree(base_path, rel, depth + 1)
-            nodes.append({
-                "name": entry.name,
-                "path": path_str,
-                "is_dir": True,
-                "depth": depth,
-                "children": children
-            })
-        elif entry.suffix.lower() == ".md":
-            name = entry.stem
-            is_draft = False
-            status = ""
-            try:
-                content = entry.read_text(encoding="utf-8")
-                if content.startswith("---"):
-                    parts = content.split("---", 2)
-                    if len(parts) >= 3:
-                        fm = yaml.safe_load(parts[1])
-                        if isinstance(fm, dict):
-                            name = str(fm.get("title") or name)
-                            is_draft = bool(fm.get("draft", False))
-                            status = str(fm.get("status") or "").strip()
-            except Exception:
-                pass
-
-            if not is_draft:
-                trimmed = path_str[:-3] if path_str.endswith(".md") else path_str
-                nodes.append({
-                    "name": name,
-                    "path": trimmed,
-                    "is_dir": False,
-                    "depth": depth,
-                    "status": status,
-                    "children": []
-                })
-
-    if depth == 0:
-        project_total = sum(len(cat.get("array", [])) for cat in PROJECTS_DATA)
-        nodes.append({
-            "name": "projects",
-            "path": "stuff",
-            "href": "/stuff",
-            "count": project_total,
-            "is_dir": False,
-            "depth": 0,
-            "children": []
+        sec = rel_path.parts[0] if len(rel_path.parts) > 1 else "writing"
+        if section and sec.lower() != section.lower():
+            continue
+        text = md_file.read_text(encoding="utf-8")
+        fm, body = extract_frontmatter(text)
+        if bool(fm.get("draft", False)):
+            continue
+        rel_str = str(rel_path.with_suffix("")).replace("\\", "/")
+        date_str, date_iso = _format_date(fm.get("date"))
+        status = str(fm.get("status") or "").strip()
+        posts.append({
+            "title": str(fm.get("title") or md_file.stem),
+            "slug": md_file.stem,
+            "path": rel_str,
+            "section": sec,
+            "url": f"/{rel_str}",
+            "date": date_str,
+            "date_iso": date_iso,
+            "year": date_str[:4] if len(date_str) >= 4 else "undated",
+            "author": str(fm.get("author") or "Madhu Satyakumar"),
+            "status": status,
         })
-
-    SECTION_ORDER = {
-        "projects": 1,
-        "academia": 2,
-        "journal": 3,
-    }
-    nodes.sort(key=lambda x: (
-        SECTION_ORDER.get(x["name"].lower(), 99),
-        not x["is_dir"],
-        x["name"].lower()
+    posts.sort(key=lambda p: (
+        p["date_iso"] == "",
+        "" if p["date_iso"] == "" else p["date_iso"],
     ))
-    return nodes
+    # Sort dated newest first, then undated alphabetically
+    dated = sorted([p for p in posts if p["date_iso"]], key=lambda p: (p["date_iso"], p["title"].lower()), reverse=True)
+    undated = sorted([p for p in posts if not p["date_iso"]], key=lambda p: p["title"].lower())
+    return dated + undated
+
+
+def group_posts_by_year(posts: List[Dict[str, Any]]) -> List[Tuple[str, List[Dict[str, Any]]]]:
+    groups: Dict[str, List[Dict[str, Any]]] = {}
+    for p in posts:
+        y = p.get("year") or "undated"
+        groups.setdefault(y, []).append(p)
+    years = sorted([y for y in groups if y != "undated"], reverse=True)
+    result = [(y, groups[y]) for y in years]
+    if "undated" in groups:
+        result.append(("undated", groups["undated"]))
+    return result
+
+
+def get_sections(content_dir: Path) -> List[str]:
+    if not content_dir.exists():
+        return []
+    dirs = [d.name for d in content_dir.iterdir() if d.is_dir() and not d.name.startswith(".")]
+    order = {"academia": 1, "journal": 2}
+    dirs.sort(key=lambda n: (order.get(n.lower(), 99), n.lower()))
+    return dirs
+
+
+def enrich_projects(projects_data: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    enriched = []
+    for cat in projects_data:
+        items = []
+        for p in cat.get("array", []):
+            link = p.get("link") or f"https://github.com/madhusatyakumarkatta/{p['name']}"
+            items.append({**p, "link": link, "host": _host_of(link)})
+        enriched.append({"type": cat.get("type", "Projects"), "array": items})
+    return enriched
+
 
 def extract_frontmatter(text: str) -> Tuple[Dict[str, Any], str]:
     if text.startswith("---"):
@@ -469,8 +434,9 @@ def parse_markdown(body: str, source_dir: Path | None = None) -> Tuple[str, List
     html = re.sub(r'<h([1-6])>(.*?)</h\1>', _replace_heading, html, flags=re.DOTALL)
     return html, headings
 
-def build_search_index(content_dir: Path) -> List[Dict[str, str]]:
+def build_search_index(content_dir: Path, projects_data: List[Dict[str, Any]] | None = None) -> List[Dict[str, str]]:
     docs: List[Dict[str, str]] = []
+    active_projects = projects_data if projects_data is not None else PROJECTS_DATA
     if content_dir.exists():
         for md_file in sorted(content_dir.rglob("*.md")):
             if any(part.startswith(".") for part in md_file.relative_to(content_dir).parts):
@@ -485,31 +451,52 @@ def build_search_index(content_dir: Path) -> List[Dict[str, str]]:
             docs.append({
                 "title": str(fm.get("title") or md_file.stem),
                 "url": "/" + quote(rel_str, safe="/"),
-                "kind": "article",
+                "kind": rel_str.split("/")[0] if "/" in rel_str else "article",
+                "status": str(fm.get("status") or "").strip(),
                 "content": plain,
             })
 
-    for category in PROJECTS_DATA:
+    for category in active_projects:
         for project in category["array"]:
             tech_str = " ".join(project.get("tech", []))
             docs.append({
                 "title": project["name"],
                 "url": "/stuff",
                 "kind": "project",
+                "status": str(project.get("status") or "").strip(),
                 "content": f"{category['type']} — {project['desc']} Tech: {tech_str}".strip(),
             })
 
+    project_names = ", ".join(p["name"] for cat in active_projects for p in cat.get("array", []))
     docs.append({
         "title": "Home — Madhu Satyakumar",
         "url": "/",
         "kind": "page",
-        "content": "Software Developer, CS undergrad at Amrita Vishwa Vidyapeetham Amaravati. Scalable backends, full-stack web apps, applied AI, Edge AI, computer vision, featured projects BYTEMINDS Niriksh Kriti.",
+        "content": f"Software Developer, CS undergrad at Amrita Vishwa Vidyapeetham Amaravati. Scalable backends, full-stack web apps, applied AI, Edge AI, computer vision, featured projects {project_names}.",
+    })
+    docs.append({
+        "title": "About",
+        "url": "/about",
+        "kind": "page",
+        "content": "About Madhu Satyakumar, CS undergrad at Amrita Vishwa Vidyapeetham Amaravati (2025–2029), software developer and freelance engineer.",
+    })
+    docs.append({
+        "title": "Writing",
+        "url": "/writing",
+        "kind": "page",
+        "content": "All writing, research notes, academia posts, and journal entries by Madhu Satyakumar.",
+    })
+    docs.append({
+        "title": "Timeline",
+        "url": "/timeline",
+        "kind": "page",
+        "content": "GitHub activity timeline for madhusatyakumarkatta and contribution stats.",
     })
     docs.append({
         "title": "Projects",
         "url": "/stuff",
         "kind": "page",
-        "content": "Projects and ventures built by Madhu Satyakumar: goblin, Kriti, temp, Niriksh (BYTEMINDS), mavescom, and ystack.",
+        "content": f"Projects and open-source repositories built by Madhu Satyakumar: {project_names}.",
     })
     return docs
 
@@ -568,57 +555,89 @@ def run_search(query: str, docs: List[Dict[str, str]]) -> List[Dict[str, Any]]:
     return [item for _, item in matches]
 
 async def index(request):
-    tree = build_file_tree(CONTENT_DIR)
+    posts = collect_posts(CONTENT_DIR)
+    gh_data = get_live_github_data()
+    flat_projects = gh_data.get("projects") or []
+    tl_events, tl_stats = gh_data["events"], gh_data["stats"]
     template = jinja_env.get_template("index.html")
     html = template.render(
-        file_tree=tree,
         path="/",
-        vb_data=load_visionboard_data(),
+        posts=posts,
+        post_groups=group_posts_by_year(posts),
+        sections=get_sections(CONTENT_DIR),
+        projects=flat_projects,
+        timeline=tl_events,
+        timeline_stats=tl_stats,
     )
     return HTMLResponse(html)
 
-async def get_visionboard(request):
-    return JSONResponse(load_visionboard_data())
+async def timeline_page(request):
+    tl_events, tl_stats = get_live_timeline()
+    template = jinja_env.get_template("timeline.html")
+    return HTMLResponse(template.render(
+        path="/timeline",
+        timeline=tl_events,
+        timeline_groups=group_timeline_by_year(tl_events),
+        stats=tl_stats,
+    ))
 
-async def save_visionboard(request):
-    if not is_local_owner(request) or not is_local_same_origin(request) or not verify_unlock_header(request):
-        return JSONResponse({"error": "Locked: secret unlock required."}, status_code=403)
-    try:
-        cl = int(request.headers.get("content-length") or 0)
-        if cl > MAX_VISIONBOARD_BYTES:
-            return JSONResponse({"error": "Payload too large."}, status_code=413)
-    except ValueError:
-        return JSONResponse({"error": "Invalid Content-Length."}, status_code=400)
-    raw_body = await request.body()
-    if len(raw_body) > MAX_VISIONBOARD_BYTES:
-        return JSONResponse({"error": "Payload too large."}, status_code=413)
-    try:
-        payload = json.loads(raw_body.decode("utf-8"))
-    except Exception:
-        return JSONResponse({"error": "Invalid JSON body."}, status_code=400)
-    sanitized = sanitize_visionboard_payload(payload)
-    if not sanitized or not sanitized["cards"]:
-        return JSONResponse({"error": "Invalid visionboard payload."}, status_code=400)
-    VISIONBOARD_FILE.write_text(json.dumps(sanitized, indent=2), encoding="utf-8")
-    return JSONResponse({"status": "saved"})
+async def about_page(request):
+    template = jinja_env.get_template("about.html")
+    return HTMLResponse(template.render(path="/about"))
+
+async def writing_page(request):
+    posts = collect_posts(CONTENT_DIR)
+    template = jinja_env.get_template("listing.html")
+    return HTMLResponse(template.render(
+        path="/writing",
+        title="writing",
+        segments=[{"name": "writing", "href": "/writing"}],
+        groups=group_posts_by_year(posts),
+        total=len(posts),
+        subtitle="all articles, notes, and journal entries.",
+    ))
+
+async def section_page(request):
+    sec = request.url.path.strip("/")
+    posts = collect_posts(CONTENT_DIR, section=sec)
+    template = jinja_env.get_template("listing.html")
+    subtitles = {
+        "academia": "technical writeups, builds, and papers.",
+        "journal": "build logs, hackathons, and notes.",
+    }
+    return HTMLResponse(template.render(
+        path=f"/{sec}",
+        title=sec,
+        segments=[{"name": sec, "href": f"/{sec}"}],
+        groups=group_posts_by_year(posts),
+        total=len(posts),
+        subtitle=subtitles.get(sec, f"entries in {sec}/"),
+    ))
 
 async def projects(request):
-    tree = build_file_tree(CONTENT_DIR)
     template = jinja_env.get_template("projects.html")
-    html = template.render(file_tree=tree, path="/stuff", projects=PROJECTS_DATA)
+    html = template.render(
+        path="/stuff",
+        canonical_url=f"{SITE_URL}/stuff",
+        projects=get_live_projects_data(),
+    )
     return HTMLResponse(html)
+
+async def robots_txt(request):
+    return Response(build_robots_txt(), media_type="text/plain")
+
+async def sitemap_xml(request):
+    return Response(build_sitemap_xml(CONTENT_DIR), media_type="application/xml")
 
 async def resume(request):
     return RedirectResponse(url="/static/pdfs/resume.pdf")
 
 async def search_page(request):
-    tree = build_file_tree(CONTENT_DIR)
     query = request.query_params.get("q", "").strip()
-    docs = build_search_index(CONTENT_DIR) if query else []
+    docs = build_search_index(CONTENT_DIR, get_live_projects_data()) if query else []
     results = run_search(query, docs) if query else []
     template = jinja_env.get_template("search.html")
     html = template.render(
-        file_tree=tree,
         path="/search",
         query=query,
         has_query=bool(query),
@@ -630,8 +649,7 @@ async def view_markdown(request):
     rel_path = request.path_params["path"]
     if "\x00" in rel_path or ".." in rel_path or "\\" in rel_path:
         template = jinja_env.get_template("404.html")
-        tree = build_file_tree(CONTENT_DIR)
-        return HTMLResponse(template.render(file_tree=tree, path=request.url.path), status_code=404)
+        return HTMLResponse(template.render(path=request.url.path), status_code=404)
     candidates = [
         CONTENT_DIR / f"{rel_path}.md",
         CONTENT_DIR / rel_path / "index.md",
@@ -658,8 +676,7 @@ async def view_markdown(request):
 
     if not md_file:
         template = jinja_env.get_template("404.html")
-        tree = build_file_tree(CONTENT_DIR)
-        return HTMLResponse(template.render(file_tree=tree, path=request.url.path), status_code=404)
+        return HTMLResponse(template.render(path=request.url.path), status_code=404)
 
     if md_file.suffix.lower() != ".md":
         return FileResponse(md_file)
@@ -667,16 +684,30 @@ async def view_markdown(request):
     text = md_file.read_text(encoding="utf-8")
     fm, body = extract_frontmatter(text)
     content_html, headings = parse_markdown(body, source_dir=md_file.parent)
-    tree = build_file_tree(CONTENT_DIR)
+
+    rel_parts = rel_path.strip("/").split("/")
+    section = rel_parts[0] if len(rel_parts) > 1 else ""
+    slug = rel_parts[-1]
+    date_str, date_iso = _format_date(fm.get("date"))
+    segments = []
+    if section:
+        segments.append({"name": section, "href": f"/{section}"})
+    segments.append({"name": slug, "href": f"/{rel_path.strip('/')}"})
 
     context = {
         **fm,
-        "file_tree": tree,
         "content": content_html,
         "headings": headings,
-        "file_path": rel_path,
+        "file_path": rel_path.strip("/"),
         "path": request.url.path,
+        "section": section,
+        "slug": slug,
+        "segments": segments,
+        "minimize_href": f"/?openPost={rel_path.strip('/')}",
         "title": fm.get("title") or md_file.stem,
+        "meta_description": fm.get("description") or make_excerpt(body),
+        "date": date_str,
+        "date_iso": date_iso,
         "draft": bool(fm.get("draft", False)),
     }
     template = jinja_env.get_template("view.html")
@@ -684,7 +715,7 @@ async def view_markdown(request):
     return HTMLResponse(html)
 
 async def search_index(request):
-    return JSONResponse(build_search_index(CONTENT_DIR))
+    return JSONResponse(build_search_index(CONTENT_DIR, get_live_projects_data()))
 
 async def health_check(request):
     return JSONResponse({"status": "ok", "author": "Madhu Satyakumar"})
@@ -699,7 +730,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
         response = await call_next(request)
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
-        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()")
         response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
@@ -714,18 +745,24 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "object-src 'none'; "
             "base-uri 'self'; "
             "form-action 'self'; "
-            "frame-ancestors 'none'",
+            "frame-ancestors 'self'",
         )
         return response
 
 routes = [
     Route("/", endpoint=index),
-    Route("/api/visionboard", endpoint=get_visionboard, methods=["GET"]),
-    Route("/api/visionboard", endpoint=save_visionboard, methods=["POST"]),
+    Route("/about", endpoint=about_page),
+    Route("/writing", endpoint=writing_page),
+    Route("/academia", endpoint=section_page),
+    Route("/journal", endpoint=section_page),
+    Route("/timeline", endpoint=timeline_page),
     Route("/stuff", endpoint=projects),
+    Route("/projects", endpoint=projects),
     Route("/resume", endpoint=resume),
     Route("/search", endpoint=search_page),
     Route("/search-index.json", endpoint=search_index),
+    Route("/robots.txt", endpoint=robots_txt),
+    Route("/sitemap.xml", endpoint=sitemap_xml),
     Route("/health", endpoint=health_check),
     Mount("/static", app=NoCacheStaticFiles(directory=str(STATIC_DIR)), name="static"),
     Route("/{path:path}", endpoint=view_markdown)

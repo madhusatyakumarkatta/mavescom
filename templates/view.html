@@ -1,190 +1,92 @@
 {% extends "base.html" %}
 {% block title %}{{ title }}{% endblock title %}
-{% block header_path %}ARTICLE // {{ title }}{% endblock header_path %}
 {% block head %}
     {{ super() }}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
 {% endblock head %}
 {% block meta %}
-    <meta property="og:title" content="{{title}} | Madhu Satyakumar" />
-    <meta property="og:url" content="/{{file_path}}" />
-    <meta property="og:image" content="/og/content/{{file_path}}.png">
-    <meta name="twitter:card" content="summary_large_image">
+    {% set _desc = meta_description | default(value=(title ~ ' — written by ' ~ (author | default(value='Madhu Satyakumar')))) %}
+    <meta name="description" content="{{ _desc }}" />
+    <meta property="og:title" content="{{ title }} | Madhu Satyakumar" />
+    <meta property="og:description" content="{{ _desc }}" />
+    <meta property="og:url" content="{{ site_url }}/{{ file_path }}" />
     <meta property="og:type" content="article" />
-    <meta name="twitter:title" content="{{title}} | Madhu Satyakumar">
-    <meta name="twitter:image" content="/og/content/{{file_path}}.png">
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{ title }} | Madhu Satyakumar" />
+    <meta name="twitter:description" content="{{ _desc }}" />
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Article","headline":{{ title | tojson }},"author":{"@type":"Person","name":{{ (author | default(value='Madhu Satyakumar')) | tojson }}},"url":{{ (site_url ~ '/' ~ file_path) | tojson }}{% if date_iso %},"datePublished":{{ date_iso | tojson }}{% endif %}}
+    </script>
 {% endblock meta %}
+{% block toolbar_actions %}
+    {% if minimize_href %}
+    <a href="{{ minimize_href }}" class="os-window-btn hidden lg:inline-flex" aria-label="Open in desktop window" title="Minimize to desktop window">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+            <rect x="4" y="4" width="8" height="8" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+    </a>
+    {% endif %}
+{% endblock toolbar_actions %}
 {% block content %}
-    <div class="border-b border-[#222222] px-5 lg:px-8 py-8 lg:py-10">
-        <div class="flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.04em] text-[#747474] mb-4 foundry-nowrap">
-            <div class="flex flex-wrap items-center gap-2.5 min-w-0">
-                <span>DOCUMENT // {{ file_path }}</span>
-                {% if status %}
-                    <span class="foundry-tag !py-0.5 !px-2 !text-[10px] !border-[#ff4d00] !text-[#ff4d00] shrink-0">{{ status }}</span>
-                {% endif %}
-            </div>
-            <div class="flex items-center gap-3">
-                {% if date %}<span>{{ date }}</span>{% endif %}
-                {% if date and author %}<span>·</span>{% endif %}
-                {% if author %}<span>{{ author }}</span>{% endif %}
-            </div>
-        </div>
-        <h1 class="foundry-specimen-alt text-[clamp(1.65rem,3.4vw,2.75rem)] leading-[1.08] tracking-[0.01em] text-[#efefef]">
-            {{ title }}
-        </h1>
-    </div>
-
-    <article class="px-5 lg:px-8 py-8 lg:py-10 max-w-[74ch]">
-        {% if draft %}
-            <div class="draft-notice p-4 mb-6 border border-[#ff4d00] rounded-[2.8px] bg-[#1a1412] font-mono text-xs uppercase tracking-[0.04em] text-[#efefef]">
-                WARNING // DRAFT ENTRY — SUBJECT TO REVISION
-            </div>
-        {% elif status %}
-            <div class="status-notice p-4 mb-6 border border-[#ff4d00] rounded-[2.8px] bg-[#1a1412] font-mono text-xs uppercase tracking-[0.04em] text-[#efefef]">
-                STATUS // {{ status }}
-            </div>
+<article class="max-w-3xl mx-auto">
+    <div class="mb-2 flex flex-wrap items-center gap-3 font-mono text-sm text-[var(--gray)]">
+        {% if date %}
+            <time dateTime="{{ date_iso | default(value=date) }}">{{ date }}</time>
         {% endif %}
-        <div class="markdown-content">
-            {{ content | safe }}
-        </div>
-    </article>
-
-    {% if headings %}
-    <div class="timeline-container">
-        <div class="timeline-items flex flex-col items-end">
-            {% for heading in headings %}
-                <div class="timeline-item" data-section="{{ heading.slug }}">
-                    <a href="#{{ heading.slug }}" class="timeline-link">
-                        <div class="timeline-dot bg-[#3a3a3a]"></div>
-                        <span class="timeline-text font-mono text-xs uppercase tracking-[0.04em] bg-[#080808] border border-[#2a2a2a] text-[#efefef] rounded-[2.8px]">{{ heading.title }}</span>
-                    </a>
-                </div>
-            {% endfor %}
-        </div>
+        {% if section %}
+            <a href="/{{ section }}" class="text-xs hover:text-[var(--fg)]">{{ section }}/</a>
+        {% endif %}
+        {% if status %}
+            <span class="os-tag os-tag-progress">{{ status }}</span>
+        {% endif %}
+        {% if draft %}
+            <span class="os-tag">draft</span>
+        {% endif %}
     </div>
+
+    <h1 class="text-2xl sm:text-3xl leading-tight font-mono font-bold mb-6 text-[var(--article-color)]">
+        {{ title }}
+    </h1>
+
+    {% if draft %}
+        <div class="mb-6 p-3.5 rounded-lg border border-[var(--border-color)] bg-[var(--lightest-gray)] font-mono text-xs text-[var(--gray)]">
+            Draft entry — subject to revision.
+        </div>
     {% endif %}
 
-    <style>
-        .timeline-container {
-            position: fixed;
-            top: 112px;
-            right: 20px;
-            height: 68vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: flex-end;
-            width: 48px;
-            z-index: 30;
-        }
+    <div class="markdown-content">
+        {{ content | safe }}
+    </div>
 
-        .timeline-item {
-            position: relative;
-        }
+    <footer class="mt-10 pt-5 border-t border-[var(--border-color)] text-sm text-[var(--gray)] flex flex-wrap items-center justify-between gap-3">
+        <p>
+            Written by {{ author | default(value="Madhu Satyakumar") }}.
+            <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">GitHub</a>
+        </p>
+        <div class="flex items-center gap-4 font-mono text-xs">
+            {% if section %}
+                <a href="/{{ section }}" class="hover:text-[var(--fg)]">← {{ section }}/</a>
+            {% endif %}
+            <a href="/writing" class="hover:text-[var(--fg)]">all writing</a>
+        </div>
+    </footer>
+</article>
 
-        .timeline-dot {
-            width: 24px;
-            height: 2px;
-            transition: width 0.2s, background-color 0.2s;
-        }
-
-        .timeline-item:hover .timeline-dot {
-            width: 36px;
-            background-color: #e2e8f0;
-        }
-
-        .timeline-link {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 10px;
-        }
-
-        .timeline-item.active .timeline-dot {
-            background-color: #ff4d00;
-            width: 44px;
-        }
-
-        .timeline-text {
-            position: absolute;
-            right: 54px;
-            top: 50%;
-            transform: translateY(-50%);
-            padding: 4px 8px;
-            display: none;
-            white-space: nowrap;
-        }
-
-        .timeline-item:hover .timeline-text {
-            display: block;
-        }
-
-        @media (max-width: 1024px) {
-            .timeline-container {
-                display: none;
-            }
-        }
-    </style>
-
-    <script>
-        const timelineItems = document.querySelectorAll('.timeline-item');
-        const sectionIds = Array.from(timelineItems).map(item => item.getAttribute('data-section'));
-        const sections = sectionIds.map(id => id ? document.getElementById(id) : null).filter(Boolean);
-
-        function getElementTop(element) {
-            let top = 0;
-            while (element) {
-                top += element.offsetTop || 0;
-                element = element.offsetParent;
-            }
-            return top;
-        }
-
-        function getActiveSection() {
-            if (sections.length === 0) return null;
-            const scrollPosition = window.scrollY;
-            for (let i = 0; i < sections.length; i++) {
-                const section = sections[i];
-                const sectionTop = getElementTop(section);
-                if (sectionTop > scrollPosition + 100) {
-                    return i === 0 ? sections[0] : sections[i - 1];
-                }
-            }
-            return sections[sections.length - 1];
-        }
-
-        function updateActiveTimelineItem() {
-            const activeSection = getActiveSection();
-            if (!activeSection) return;
-            const activeId = activeSection.id;
-            timelineItems.forEach(item => {
-                if (item.getAttribute('data-section') === activeId) {
-                    item.classList.add('active');
-                } else {
-                    item.classList.remove('active');
-                }
+<script>
+    window.addEventListener("load", function () {
+        if (typeof window.renderMathInElement === "function" && !document.querySelector("#content .katex")) {
+            window.renderMathInElement(document.getElementById("content") || document.body, {
+                delimiters: [
+                    { left: "$$", right: "$$", display: true },
+                    { left: "$", right: "$", display: false },
+                    { left: "\\(", right: "\\)", display: false },
+                    { left: "\\[", right: "\\]", display: true }
+                ],
+                throwOnError: false
             });
         }
-
-        if (sections.length > 0) {
-            window.addEventListener('scroll', updateActiveTimelineItem, { passive: true });
-            updateActiveTimelineItem();
-        }
-
-        window.addEventListener('load', function() {
-            if (typeof window.renderMathInElement === 'function' && !document.querySelector('#content .katex')) {
-                window.renderMathInElement(document.getElementById('content') || document.body, {
-                    delimiters: [
-                        {left: "$$", right: "$$", display: true},
-                        {left: "$", right: "$", display: false},
-                        {left: "\\(", right: "\\)", display: false},
-                        {left: "\\[", right: "\\]", display: true}
-                    ],
-                    throwOnError: false
-                });
-            }
-        });
-    </script>
+    });
+</script>
 {% endblock content %}

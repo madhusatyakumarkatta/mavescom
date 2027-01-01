@@ -6,533 +6,104 @@
         <meta charset="utf-8" />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
         <script>
-            document.documentElement.setAttribute("data-theme", "dark");
+            (function () {
+                try {
+                    var t = localStorage.getItem("theme");
+                    document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+                } catch (e) {
+                    document.documentElement.setAttribute("data-theme", "dark");
+                }
+            })();
         </script>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap"
             rel="stylesheet"
         />
-        <link rel="stylesheet" href="/static/style.css?v=13" />
-        <link
-            rel="icon"
-            type="image/png"
-            href="/static/favicon.png?v=3"
-        />
-        <link
-            rel="stylesheet"
-            type="text/css"
-            href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css"
-            crossorigin="anonymous"
-        />
-        <link
-            rel="stylesheet"
-            type="text/css"
-            href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css"
-            crossorigin="anonymous"
-        />
-        <script src="/static/explorer.js?v=12" defer></script>
-        <script src="/static/cursor.js?v=2" defer></script>
-        {% block meta %}{% endblock meta %}
-        <title>{% block full_title %}{% block title %}{% endblock title %} | MADHU SATYAKUMAR{% endblock full_title %}</title>
-        <style type="text/css">
-            .sidebar {
-                scrollbar-width: none;
-                transition: transform 0.25s ease-out;
-                z-index: 40;
-            }
-
-            .sidebar::-webkit-scrollbar {
-                display: none;
-            }
-
-            ::-webkit-scrollbar,
-            *::-webkit-scrollbar {
-                width: 5px;
-                height: 5px;
-            }
-
-            ::-webkit-scrollbar-track,
-            *::-webkit-scrollbar-track {
-                background: #080808;
-            }
-
-            ::-webkit-scrollbar-thumb,
-            *::-webkit-scrollbar-thumb {
-                background: #ff4d00;
-                border-radius: 999px;
-            }
-
-            @media (max-width: 1024px) {
-                .sidebar {
-                    position: fixed;
-                    top: 0;
-                    left: -268px;
-                    z-index: 50;
-                    height: 100vh;
-                    width: 268px;
-                    transform: translateX(0);
-                    transition: transform 0.25s ease-out;
-                }
-
-                .sidebar.open {
-                    transform: translateX(268px);
-                }
-
-                .sidebar-overlay {
-                    display: none;
-                    position: fixed;
-                    top: 0;
-                    left: 0;
-                    width: 100%;
-                    height: 100%;
-                    background: rgba(0, 0, 0, 0.72);
-                    z-index: 40;
-                }
-
-                .sidebar-overlay.open {
-                    display: block;
-                }
-            }
-
-            #main-content {
-                position: relative;
-                z-index: 10;
-            }
-
-            img[data-lightbox],
-            .markdown-content img {
-                cursor: zoom-in;
-            }
-
-            #image-lightbox {
-                position: fixed;
-                inset: 0;
-                z-index: 100;
-                display: none;
-                align-items: center;
-                justify-content: center;
-                padding: 1.5rem;
-                background: rgba(12, 12, 12, 0.92);
-                cursor: zoom-out;
-            }
-
-            #image-lightbox.open {
-                display: flex;
-            }
-
-            #image-lightbox-img {
-                max-width: min(92vw, 960px);
-                max-height: 85vh;
-                width: auto;
-                height: auto;
-                object-fit: contain;
-                border-radius: 2.8px;
-                border: 1px solid #e2e8f0;
-                cursor: default;
-            }
-
-            #image-lightbox-close {
-                position: fixed;
-                top: 1.25rem;
-                right: 1.25rem;
-                width: 2.25rem;
-                height: 2.25rem;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                border-radius: 2.8px;
-                border: 1px solid #e2e8f0;
-                background: #121212;
-                color: #efefef;
-                font-size: 1.1rem;
-                cursor: pointer;
-            }
-
-            #image-lightbox-close:hover {
-                border-color: #ff4d00;
-                color: #ff4d00;
-            }
-
-            /* Foundry Switchable Cursor & Controls */
-            @media (hover: hover) and (pointer: fine) {
-                html.has-custom-cursor,
-                html.has-custom-cursor * {
-                    cursor: none !important;
-                }
-            }
-
-            #foundry-cursor-layer {
-                position: fixed;
-                inset: 0;
-                pointer-events: none;
-                z-index: 70;
-                opacity: 0;
-                transition: opacity 0.15s ease;
-            }
-
-            #foundry-cursor-layer.is-visible {
-                opacity: 1;
-            }
-
-            #fc-dot,
-            #fc-ring,
-            #fc-reticle,
-            #fc-coords {
-                position: fixed;
-                top: 0;
-                left: 0;
-                pointer-events: none;
-                display: none;
-                will-change: transform;
-            }
-
-            #foundry-cursor-layer[data-mode="ring"] #fc-dot {
-                display: block;
-                width: 6px;
-                height: 6px;
-                border-radius: 999px;
-                background: #ff4d00;
-                transition: width 0.14s ease, height 0.14s ease, background-color 0.14s ease;
-            }
-
-            #foundry-cursor-layer[data-mode="ring"] #fc-ring {
-                display: block;
-                width: 28px;
-                height: 28px;
-                border-radius: 999px;
-                border: 1px solid rgba(239, 239, 239, 0.72);
-                transition: border-color 0.16s ease, background-color 0.16s ease;
-            }
-
-            #foundry-cursor-layer[data-mode="ring"] #fc-ring.is-hover {
-                border-color: #ff4d00;
-                background-color: rgba(255, 77, 0, 0.08);
-            }
-
-            #foundry-cursor-layer[data-mode="reticle"] #fc-reticle {
-                display: block;
-                width: 22px;
-                height: 22px;
-            }
-
-            #foundry-cursor-layer[data-mode="reticle"] #fc-reticle::before,
-            #foundry-cursor-layer[data-mode="reticle"] #fc-reticle::after {
-                content: "";
-                position: absolute;
-                background: #efefef;
-                transition: background-color 0.14s ease;
-            }
-
-            #foundry-cursor-layer[data-mode="reticle"] #fc-reticle::before {
-                left: 0;
-                right: 0;
-                top: 50%;
-                height: 1px;
-                transform: translateY(-50%);
-            }
-
-            #foundry-cursor-layer[data-mode="reticle"] #fc-reticle::after {
-                top: 0;
-                bottom: 0;
-                left: 50%;
-                width: 1px;
-                transform: translateX(-50%);
-            }
-
-            #foundry-cursor-layer[data-mode="reticle"] #fc-reticle span {
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                width: 4px;
-                height: 4px;
-                transform: translate(-50%, -50%);
-                background: #ff4d00;
-            }
-
-            #foundry-cursor-layer[data-mode="reticle"] #fc-reticle.is-hover::before,
-            #foundry-cursor-layer[data-mode="reticle"] #fc-reticle.is-hover::after {
-                background: #ff4d00;
-            }
-
-            #foundry-cursor-layer[data-mode="reticle"] #fc-coords {
-                display: block;
-                padding: 2px 5px;
-                border: 1px solid #2a2a2a;
-                border-radius: 2.8px;
-                background: rgba(8, 8, 8, 0.92);
-                color: #9c9c9c;
-                font-family: "JetBrains Mono", monospace;
-                font-size: 10px;
-                letter-spacing: 0.04em;
-                white-space: nowrap;
-            }
-
-            #foundry-cursor-layer[data-mode="reticle"] #fc-coords.is-hover {
-                border-color: #ff4d00;
-                color: #ff4d00;
-            }
-
-            #cursor-hud {
-                position: fixed;
-                right: 1rem;
-                bottom: 1rem;
-                z-index: 45;
-                display: flex;
-                align-items: center;
-                gap: 0.25rem;
-                padding: 0.25rem 0.35rem;
-                border-radius: 2.8px;
-                font-family: "JetBrains Mono", monospace;
-                font-size: 11px;
-                letter-spacing: 0.04em;
-                text-transform: uppercase;
-                border: 1px solid #2a2a2a;
-                background: rgba(8, 8, 8, 0.92);
-                color: #efefef;
-                opacity: 0.82;
-                transition: opacity 0.2s ease, border-color 0.2s ease;
-            }
-
-            #cursor-hud:hover {
-                opacity: 1;
-                border-color: #3a3a3a;
-            }
-
-            #cursor-hud .cursor-hud-label {
-                padding: 0 0.35rem;
-                color: #747474;
-                font-size: 10px;
-            }
-
-            #cursor-hud button {
-                padding: 0.22rem 0.48rem;
-                border-radius: 2.8px;
-                border: 1px solid transparent;
-                cursor: pointer;
-                color: #a8a8a8;
-                transition: border-color 0.15s ease, color 0.15s ease;
-            }
-
-            #cursor-hud button:hover {
-                border-color: #555555;
-                color: #efefef;
-            }
-
-            #cursor-hud button.is-active {
-                border-color: #ff4d00;
-                color: #ff4d00;
-            }
-        </style>
+        <link rel="stylesheet" href="/static/style.css?v=22" />
+        <link rel="icon" type="image/png" href="/static/favicon.png?v=3" />
+        <script src="/static/desktop.js?v=2" defer></script>
+        {% set _canonical = canonical_url | default(value=(site_url ~ (path | default(value='/')))) %}
+        <link rel="canonical" href="{{ _canonical }}" />
+        {% block meta %}
+        <meta name="description" content="{{ description | default(value='Personal desktop, writing, projects, and GitHub timeline of Madhu Satyakumar.') }}" />
+        {% endblock meta %}
+        <title>{% block full_title %}{% block title %}mavescom{% endblock title %} | Madhu Satyakumar{% endblock full_title %}</title>
         {% endblock head %}
     </head>
 
-    <body class="bg-[#080808] text-[#efefef] overflow-x-hidden min-h-screen antialiased">
-        <div id="sidebar-overlay" class="sidebar-overlay"></div>
-
-        {% set elbow_svg %}
-        <svg width="13" height="13" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path d="M2 1V7.5H9.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" />
-            <path d="M7.5 5L10.5 7.5L7.5 10V5Z" fill="currentColor" />
-        </svg>
-        {% endset %}
-
-        <aside
-            id="sidebar"
-            class="sidebar h-screen lg:w-[268px] w-[268px] overflow-y-auto top-0 left-0 fixed bg-[#080808] flex flex-col justify-start px-6 py-6"
-        >
-            <a href="/" class="block group foundry-nowrap">
-                <span class="block basement-heading !lowercase text-[29px] leading-[0.95] tracking-[-0.02em] !text-[#ff4d00]">
-                    mavescom
-                </span>
-            </a>
-
-            <div class="mt-8">
-                <div class="foundry-section-header foundry-nowrap">
-                    <span class="foundry-bracket" aria-hidden="true">{{ elbow_svg | safe }}</span>
-                    <span>ARCHIVE</span>
-                </div>
-
-                <ul class="file-tree mt-3.5 pl-[22px] space-y-2.5">
-                    {% for node in file_tree %}
-                        {% include "file_node.html" %}
+    <body class="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--fg)]">
+        <a href="#content" class="os-skip-link">Skip to content</a>
+        {% block shell %}
+        <header class="os-window-toolbar os-translucent">
+            <nav class="flex items-center gap-2 text-sm font-mono text-[var(--gray)] min-w-0 overflow-hidden" aria-label="Breadcrumb">
+                <a href="/" class="hover:text-[var(--fg)] shrink-0">~</a>
+                {% block breadcrumbs %}
+                {% if segments %}
+                    {% for seg in segments %}
+                        <span class="shrink-0">/</span>
+                        <a href="{{ seg.href }}" class="hover:text-[var(--fg)] {% if loop.last %}text-[var(--fg)] truncate{% else %}shrink-0{% endif %}">{{ seg.name }}</a>
                     {% endfor %}
-                </ul>
+                {% endif %}
+                {% endblock breadcrumbs %}
+            </nav>
+
+            <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-theme-toggle class="os-window-btn" aria-label="Toggle theme" title="Toggle theme">
+                    <svg data-icon-sun width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                    </svg>
+                    <svg data-icon-moon style="display:none" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+                    </svg>
+                </button>
+                <button type="button" data-open-palette class="os-window-btn" aria-label="Search (Cmd+K)" title="Search (⌘K)">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="6.5" cy="6.5" r="5" />
+                        <line x1="10" y1="10" x2="15" y2="15" />
+                    </svg>
+                </button>
+                {% block toolbar_actions %}{% endblock toolbar_actions %}
+                <a href="/" class="os-window-btn" aria-label="Close window" title="Close">✕</a>
             </div>
+        </header>
 
-            <div class="mt-8 foundry-nowrap">
-                <div class="foundry-section-header">
-                    <span class="foundry-bracket" aria-hidden="true">{{ elbow_svg | safe }}</span>
-                    <span>SOCIAL</span>
+        <main id="content" class="flex-1 overflow-auto px-6 py-8 md:py-10">
+            {% block content %}{% endblock content %}
+        </main>
+        {% endblock shell %}
+
+        <!-- Command Palette (Cmd/Ctrl+K) -->
+        <div id="os-palette-backdrop" class="os-palette-backdrop" hidden role="dialog" aria-modal="true" aria-label="Command palette">
+            <div class="os-palette">
+                <div class="os-palette-input-row">
+                    <span class="text-[var(--gray)]" aria-hidden="true">›</span>
+                    <input
+                        id="os-palette-input"
+                        type="text"
+                        class="os-palette-input"
+                        placeholder="Jump to page, post, project, or action..."
+                        aria-label="Search commands, pages, posts, and projects"
+                        aria-controls="os-palette-list"
+                        autocomplete="off"
+                        spellcheck="false"
+                    />
+                    <span class="text-xs text-[var(--gray)] shrink-0">esc</span>
                 </div>
-                <div class="mt-3 pl-[22px] flex flex-col items-start gap-2.5">
-                    <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="foundry-nav-link">GITHUB</a>
-                    <a href="https://linkedin.com/in/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="foundry-nav-link">LINKEDIN</a>
-                    <a href="https://www.instagram.com/maaveyyy/" target="_blank" rel="noopener noreferrer" class="foundry-nav-link">INSTAGRAM</a>
-                    <a href="mailto:kmadhusatyakumar@gmail.com" class="foundry-nav-link">EMAIL</a>
+                <div id="os-palette-list" class="os-palette-list" role="listbox"></div>
+                <div class="os-palette-footer">
+                    <span>↑↓ navigate · ↵ open</span>
+                    <a href="/search" class="hover:text-[var(--fg)]">full search →</a>
                 </div>
-            </div>
-        </aside>
-
-        <div class="lg:pl-[268px] min-h-screen w-full">
-            <div id="main-content" class="relative z-10 w-full max-w-[1440px] min-h-screen flex flex-col">
-                <div class="foundry-ticker foundry-nowrap" aria-hidden="true">
-                    <div class="foundry-ticker-track">
-                        <div class="foundry-ticker-group">
-                            <span>MADHU SATYAKUMAR</span><span>—</span>
-                            <span>SOFTWARE DEVELOPER &amp; FREELANCE ENGINEER</span><span>—</span>
-                            <span>CS UNDERGRAD @ AMRITA AMARAVATI (2025–2029)</span><span>—</span>
-                            <span>SCALABLE BACKENDS, FULL-STACK WEB &amp; APPLIED AI</span><span>—</span>
-                            <span>SET IN BASEMENT GROTESQUE BLACK</span><span>—</span>
-                        </div>
-                        <div class="foundry-ticker-group">
-                            <span>MADHU SATYAKUMAR</span><span>—</span>
-                            <span>SOFTWARE DEVELOPER &amp; FREELANCE ENGINEER</span><span>—</span>
-                            <span>CS UNDERGRAD @ AMRITA AMARAVATI (2025–2029)</span><span>—</span>
-                            <span>SCALABLE BACKENDS, FULL-STACK WEB &amp; APPLIED AI</span><span>—</span>
-                            <span>SET IN BASEMENT GROTESQUE BLACK</span><span>—</span>
-                        </div>
-                    </div>
-                </div>
-
-                <header class="w-full px-5 lg:px-8 pt-2 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 foundry-nowrap">
-                    <div class="flex items-center gap-3 shrink-0">
-                        <button id="mobile-menu-toggle" type="button" aria-label="Toggle sidebar"
-                            class="lg:hidden inline-flex items-center justify-center px-2.5 py-1.5 border border-[#2a2a2a] rounded-[2.8px] text-[#efefef] hover:border-[#ff4d00] hover:text-[#ff4d00] transition cursor-pointer">
-                            <i class="ph ph-list text-base"></i>
-                        </button>
-                        <a href="/" class="font-mono text-xs uppercase tracking-[0.04em] text-[#747474] hover:text-[#ff4d00] transition truncate">
-                            <span class="lowercase">mavescom</span> // {% block header_path %}ARCHIVE{% endblock header_path %}
-                        </a>
-                    </div>
-
-                    <form action="/search" method="get" role="search"
-                        class="w-full sm:flex-1 sm:max-w-[380px] min-w-0">
-                        <div class="flex items-center border-b border-[#242424] focus-within:border-[#ff4d00] bg-transparent px-1 py-1 transition">
-                            <span class="font-mono text-xs text-[#ff4d00] mr-2 select-none" aria-hidden="true">/</span>
-                            <input
-                                id="header-search-input"
-                                type="search"
-                                name="q"
-                                value="{{ search_query | default('') }}"
-                                placeholder="SEARCH..."
-                                autocomplete="off"
-                                aria-label="Search garden and projects"
-                                class="w-full bg-transparent font-mono text-xs uppercase tracking-[0.04em] text-[#efefef] placeholder:text-[#5c5c5c] focus:outline-none"
-                            />
-                            <button type="submit" aria-label="Submit search"
-                                class="ml-2 font-mono text-[11px] uppercase tracking-[0.04em] text-[#5c5c5c] hover:text-[#ff4d00] transition cursor-pointer shrink-0">
-                                ↵
-                            </button>
-                        </div>
-                    </form>
-
-                    <div class="flex items-center gap-2 shrink-0">
-                        <a href="/stuff" class="foundry-btn-ghost py-1.5 px-3">EXPLORE</a>
-                        <a href="mailto:kmadhusatyakumar@gmail.com" class="foundry-btn-accent py-1.5 px-3">CONTACT</a>
-                    </div>
-                </header>
-
-                <main id="content" class="grow">
-                    {% block content %}{% endblock content %}
-                </main>
-
-                <section class="px-5 lg:px-8 py-12 foundry-nowrap">
-                    <footer class="border border-[#262626] grid grid-cols-1 md:grid-cols-4 bg-[#080808]">
-                        <div class="md:col-span-2 p-6 lg:p-8 border-b md:border-b-0 md:border-r border-[#262626] flex flex-col justify-between min-h-[190px]">
-                            <div class="font-mono text-[11px] uppercase tracking-[0.06em] text-[#747474]">
-                                WORKBENCH // EDITION 2026
-                            </div>
-                            <div class="mt-4">
-                                <div class="basement-heading text-[clamp(1.6rem,2.65vw,2.4rem)] leading-[0.94] tracking-[-0.02em] text-[#efefef]">
-                                    <span class="basement-outlined">MADHU</span><br />
-                                    SATYAKUMAR<span class="text-[#ff4d00]">.</span>
-                                </div>
-                            </div>
-                            <div class="mt-4 font-mono text-[11px] uppercase tracking-[0.04em] text-[#747474]">
-                                BASEMENT GROTESQUE · SIL OFL 1.1
-                            </div>
-                        </div>
-
-                        <div class="md:col-span-2 p-6 lg:p-8 border-b border-[#262626] flex flex-col justify-between min-h-[190px]">
-                            <div class="font-mono text-[11px] uppercase tracking-[0.06em] text-[#747474]">
-                                CHANNELS // ARCHIVE
-                            </div>
-
-                            <ul class="mt-6 flex flex-wrap justify-between gap-4">
-                                <li>
-                                    <a href="https://github.com/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-sm lg:text-base">
-                                        <span>GITHUB</span>
-                                        <svg width="13" height="13" viewBox="0 0 19 19" fill="none" aria-hidden="true">
-                                            <path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" />
-                                        </svg>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="https://linkedin.com/in/madhusatyakumarkatta" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-sm lg:text-base">
-                                        <span>LINKEDIN</span>
-                                        <svg width="13" height="13" viewBox="0 0 19 19" fill="none" aria-hidden="true">
-                                            <path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" />
-                                        </svg>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="https://www.instagram.com/maaveyyy/" target="_blank" rel="noopener noreferrer" class="basement-underlined basement-heading text-sm lg:text-base">
-                                        <span>INSTAGRAM</span>
-                                        <svg width="13" height="13" viewBox="0 0 19 19" fill="none" aria-hidden="true">
-                                            <path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#efefef" />
-                                        </svg>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="/stuff" class="basement-underlined basement-heading text-sm lg:text-base text-[#ff4d00]">
-                                        <span>PROJECTS</span>
-                                        <svg width="13" height="13" viewBox="0 0 19 19" fill="none" aria-hidden="true">
-                                            <path d="M14.4242 6.85354L2.98488 18.2929L0.707107 16.0151L12.1465 4.57578L13 3.72222L11.7929 3.72222L0.499999 3.72222L0.499999 0.5L14.7778 0.499999L18.5 0.499999L18.5 4.22222L18.5 18.5L15.2778 18.5L15.2778 7.2071L15.2778 5.99999L14.4242 6.85354Z" stroke="#ff4d00" />
-                                        </svg>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <div class="md:col-span-2 grid grid-cols-2 border-b md:border-b-0 md:border-r border-[#262626] h-11">
-                            <a href="/static/pdfs/resume.pdf" target="_blank" rel="noopener noreferrer"
-                                class="flex items-center justify-center border-r border-[#262626] basement-heading text-xs tracking-[0.04em] hover:bg-[#efefef] hover:text-[#121212] transition">
-                                RESUME
-                            </a>
-                            <a href="mailto:kmadhusatyakumar@gmail.com"
-                                class="flex items-center justify-center basement-heading text-xs tracking-[0.04em] text-[#ff4d00] hover:bg-[#efefef] hover:text-[#121212] transition">
-                                CONTACT
-                            </a>
-                        </div>
-
-                        <div class="md:col-span-2 flex items-center justify-center px-4 h-11 font-mono text-[11px] uppercase tracking-[0.04em] text-[#747474]">
-                            © 2026 MADHU SATYAKUMAR · ALL RIGHTS RESERVED
-                        </div>
-                    </footer>
-                </section>
             </div>
         </div>
 
+        <!-- Image Lightbox -->
         <div id="image-lightbox" aria-hidden="true" role="dialog" aria-modal="true">
-            <button id="image-lightbox-close" type="button" aria-label="Close image preview">
-                <i class="ph ph-x"></i>
-            </button>
+            <button id="image-lightbox-close" type="button" aria-label="Close image preview">✕</button>
             <img id="image-lightbox-img" src="" alt="" />
-        </div>
-
-        <div id="foundry-cursor-layer" aria-hidden="true">
-            <div id="fc-dot"></div>
-            <div id="fc-ring"></div>
-            <div id="fc-reticle"><span></span></div>
-            <div id="fc-coords"></div>
-        </div>
-        <div id="cursor-hud" aria-label="Cursor options">
-            <span class="cursor-hud-label">CURSOR [C]</span>
-            <button type="button" data-cursor-mode="ring">RING</button>
-            <button type="button" data-cursor-mode="reticle">RETICLE</button>
-            <button type="button" data-cursor-mode="native">NATIVE</button>
         </div>
     </body>
 </html>

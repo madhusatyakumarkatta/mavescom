@@ -2,7 +2,7 @@ name: Deploy GitHub Pages
 
 on:
   push:
-    branches: ["master", "main"]
+    branches: ["master", "main", "simple"]
   workflow_dispatch:
 
 concurrency:
@@ -45,6 +45,9 @@ jobs:
         run: npx @tailwindcss/cli -i ./static/input.css -o ./static/style.css
 
       - name: Export static site
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: ${{ github.repository_owner }}
         run: python build.py
 
       - name: Upload Pages artifact
