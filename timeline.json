@@ -5,13 +5,21 @@
     "joined": "2026-01-14",
     "public_repos": 6,
     "followers": 12,
-    "contributions": 335,
+    "contributions": 337,
     "active_days": 68,
     "updated": "2027-01-02"
   },
   "events": [
     {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
+      "kind": "push",
+      "title": "pushed to kriti",
+      "detail": "",
+      "lang": "Kotlin",
+      "url": "https://github.com/madhusatyakumarkatta/kriti"
+    },
+    {
+      "date": "2027-01-02",
       "kind": "push",
       "title": "pushed to mavescom",
       "detail": "com itself ig.",
@@ -57,14 +65,6 @@
       "detail": "by doing",
       "lang": "TypeScript",
       "url": "https://github.com/madhusatyakumarkatta/temp"
-    },
-    {
-      "date": "2026-12-03",
-      "kind": "push",
-      "title": "pushed to kriti",
-      "detail": "",
-      "lang": "Kotlin",
-      "url": "https://github.com/madhusatyakumarkatta/kriti"
     },
     {
       "date": "2026-12-03",
@@ -117,6 +117,18 @@
   ],
   "projects": [
     {
+      "name": "Kriti",
+      "desc": "Minimalist, open-source Android music player engineered in Kotlin to eliminate latency and telemetry bloat with custom audio decoding.",
+      "tech": [
+        "android",
+        "kotlin",
+        "exoplayer"
+      ],
+      "link": "https://github.com/madhusatyakumarkatta/kriti",
+      "host": "github.com",
+      "pushed": "2027-01-02"
+    },
+    {
       "name": "mavescom",
       "desc": "Personal desktop-style website, writing archive, and static site built with Starlette, Jinja2, Tailwind CSS, and deployed on Vercel.",
       "tech": [
@@ -126,7 +138,7 @@
       ],
       "link": "https://github.com/madhusatyakumarkatta/mavescom",
       "host": "github.com",
-      "pushed": "2027-01-01"
+      "pushed": "2027-01-02"
     },
     {
       "name": "Niriksh",
@@ -164,18 +176,6 @@
       "link": "https://github.com/madhusatyakumarkatta/temp",
       "host": "github.com",
       "pushed": "2026-12-26"
-    },
-    {
-      "name": "Kriti",
-      "desc": "Minimalist, open-source Android music player engineered in Kotlin to eliminate latency and telemetry bloat with custom audio decoding.",
-      "tech": [
-        "android",
-        "kotlin",
-        "exoplayer"
-      ],
-      "link": "https://github.com/madhusatyakumarkatta/kriti",
-      "host": "github.com",
-      "pushed": "2026-12-03"
     }
   ]
 }
