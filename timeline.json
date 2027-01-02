@@ -5,9 +5,9 @@
     "joined": "2026-01-14",
     "public_repos": 6,
     "followers": 12,
-    "contributions": 330,
-    "active_days": 67,
-    "updated": "2027-01-01"
+    "contributions": 335,
+    "active_days": 68,
+    "updated": "2027-01-02"
   },
   "events": [
     {
@@ -15,7 +15,7 @@
       "kind": "push",
       "title": "pushed to mavescom",
       "detail": "com itself ig.",
-      "lang": "JavaScript",
+      "lang": "HTML",
       "url": "https://github.com/madhusatyakumarkatta/mavescom"
     },
     {
@@ -79,7 +79,7 @@
       "kind": "create",
       "title": "created mavescom",
       "detail": "com itself ig.",
-      "lang": "JavaScript",
+      "lang": "HTML",
       "url": "https://github.com/madhusatyakumarkatta/mavescom"
     },
     {
